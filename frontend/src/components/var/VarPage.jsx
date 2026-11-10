@@ -53,7 +53,7 @@ function Step({ n, title, aside, children, className = "" }) {
   return (
     <div className={`flex flex-col gap-3 min-w-0 ${className}`}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-muted">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-muted">
           <span className="font-mono text-accent tabular-nums">{n}</span>
           {title}
         </h2>
@@ -108,7 +108,7 @@ function FindReviews({ league, date, onPick }) {
       {state.reviews?.length > 0 && (
         <ul className="flex flex-col gap-1">
           {state.reviews.map((r) => (
-            <li key={`${r.event}-${r.minute}`} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-raised/60">
+            <li key={`${r.event}-${r.minute}`} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-raised">
               <span className="flex-1 min-w-0">
                 <span className="font-medium">{r.match}</span>
                 <span className="text-faint"> · {r.minute} · </span>
@@ -118,7 +118,7 @@ function FindReviews({ league, date, onPick }) {
                 <button
                   type="button"
                   onClick={() => onPick(r, r.clip || r.highlights)}
-                  className="pressable shrink-0 text-accent font-medium hover:underline"
+                  className="pressable shrink-0 text-fg font-medium hover:underline"
                   aria-label={`${r.clip ? "Open the clip" : "Open the match highlights"} for ${r.match} ${r.minute}`}
                 >
                   {r.clip ? "Open clip" : "Open highlights"}
@@ -136,13 +136,13 @@ function FindReviews({ league, date, onPick }) {
       {state.goals?.length > 0 && (
         <ul className="flex flex-col gap-1">
           {state.goals.map((g) => (
-            <li key={g.id} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-raised/60">
+            <li key={g.id} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-raised">
               <span className="flex-1 min-w-0">
                 <span className="font-medium">{g.title}</span>
                 <span className="text-faint"> · {g.match} · {formatDay(g.date)}</span>
               </span>
               <span className="font-mono text-xs text-faint tabular-nums">{mmss(g.duration_seconds)}</span>
-              <button type="button" onClick={() => onPick({ date: g.date, event: g.event }, g)} className="pressable shrink-0 text-accent font-medium hover:underline" aria-label={`Open the goal clip ${g.title}`}>
+              <button type="button" onClick={() => onPick({ date: g.date, event: g.event }, g)} className="pressable shrink-0 text-fg font-medium hover:underline" aria-label={`Open the goal clip ${g.title}`}>
                 Open clip
               </button>
             </li>
@@ -164,7 +164,7 @@ function JobPanel({ job, onAnalyze }) {
     return (
       <div className="flex flex-col gap-3">
         <Note>Not analysed yet. Analysis runs player and pitch detection on these seconds and usually takes a minute or two.</Note>
-        <button type="button" onClick={onAnalyze} className="pressable self-start h-9 px-4 rounded-lg bg-accent text-accent-fg text-sm font-semibold">
+        <button type="button" data-command="Analyze selected clip" data-shortcut="a" aria-keyshortcuts="Alt+Shift+a" onClick={onAnalyze} className="pressable self-start h-9 px-4 rounded-lg bg-accent text-accent-fg text-sm font-semibold">
           Analyze these seconds
         </button>
       </div>
@@ -191,7 +191,7 @@ function JobPanel({ job, onAnalyze }) {
         <p role="alert" className="text-sm text-loss">
           {job.error || "Analysis failed."}
         </p>
-        <button type="button" onClick={onAnalyze} className="pressable self-start h-9 px-4 rounded-lg border border-line text-sm font-medium hover:border-faint">
+        <button type="button" data-command="Analyze selected clip" data-shortcut="a" aria-keyshortcuts="Alt+Shift+a" onClick={onAnalyze} className="pressable self-start h-9 px-4 rounded-lg border border-line text-sm font-medium hover:border-faint">
           Try again
         </button>
       </div>
@@ -418,16 +418,12 @@ export default function VarPage() {
 
   return (
     <PageShell back>
-      <header className="relative flex flex-col gap-3 pl-6 sm:pl-8 max-w-2xl">
-        {/* The offside line, with its uncertainty band: the idea this page is built around. */}
-        <span aria-hidden="true" className="absolute left-0 inset-y-0 w-2.5 bg-accent/10 rounded-sm" />
-        <span aria-hidden="true" className="absolute left-[4px] inset-y-0 w-0.5 bg-accent rounded-full" />
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">Virtual VAR</p>
+      <header className="section-introduction flex flex-col gap-3 max-w-2xl">
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Check the call from the footage</h1>
-        <Link to="/var/checks" className="pressable self-start text-sm text-accent font-medium hover:underline">
+        <Link to="/var/checks" className="pressable self-start text-sm text-fg font-medium hover:underline">
           See the automatic offside checks →
         </Link>
-        <p className="text-muted text-[15px] leading-relaxed">
+        <p className="text-muted text-sm leading-relaxed">
           Pick a clip from ESPN. We place every player on a 3D pitch from the broadcast, then test offside against what the camera
           actually shows. The official decision stays alongside, never mixed in.
         </p>
@@ -458,7 +454,7 @@ export default function VarPage() {
                 Pick other seconds
               </button>
             )}
-            <button type="button" onClick={() => setPickerOpen(true)} className="pressable text-accent font-medium hover:underline">
+            <button type="button" onClick={() => setPickerOpen(true)} className="pressable text-fg font-medium hover:underline">
               Change clip
             </button>
           </span>
@@ -468,13 +464,12 @@ export default function VarPage() {
       {showPicker && (
         <section aria-label="Choose a clip" className="rounded-xl border border-line bg-surface">
           {/* Instant 1-Click Demo Presets */}
-          <div className="p-4 sm:p-5 border-b border-line bg-canvas/30 flex flex-col gap-3">
+          <div className="p-4 sm:p-5 border-b border-line bg-canvas flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-accent flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-accent animate-pulse" aria-hidden="true" />
-                Instant Demo Presets · 1-Click Hawk-Eye VAR
+              <h3 className="text-base font-semibold text-fg flex items-center gap-2">
+                Sample reviews
               </h3>
-              <span className="text-xs text-faint">Instant 3D pitch & AI rules without local CV wait</span>
+              <span className="text-xs text-faint">Explore a prepared review</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {PRESET_INCIDENTS.map((p) => (
@@ -482,16 +477,16 @@ export default function VarPage() {
                   key={p.id}
                   type="button"
                   onClick={() => loadPreset(p)}
-                  className="pressable flex flex-col items-start gap-1.5 p-3 rounded-lg border border-line bg-surface hover:border-accent hover:bg-raised/60 text-left transition-colors"
+                  className="pressable flex flex-col items-start gap-1.5 p-3 rounded-lg border border-line bg-surface hover:border-accent hover:bg-raised text-left transition-colors"
                 >
                   <div className="flex items-center justify-between w-full gap-2">
                     <span className="text-xs font-semibold text-fg">{p.title}</span>
-                    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${p.tagClass}`}>
+                    <span className={`text-xs font-medium px-1.5 py-0.5 rounded border ${p.tagClass}`}>
                       {p.rule}
                     </span>
                   </div>
                   <span className="text-xs text-muted leading-tight">{p.incident}</span>
-                  <span className="text-[11px] text-accent font-medium mt-1">Load instant review →</span>
+                  <span className="text-xs text-fg font-medium mt-1">Load instant review →</span>
                 </button>
               ))}
             </div>
@@ -522,7 +517,7 @@ export default function VarPage() {
                 type="date"
                 value={date}
                 onChange={(e) => e.target.value && update({ date: e.target.value, event: null, clip: null })}
-                className="h-8 w-44 rounded-lg border border-line bg-canvas px-2.5 text-sm tabular-nums [color-scheme:dark] hover:border-faint"
+                className="h-8 w-44 rounded-lg border border-line bg-canvas px-2.5 text-sm tabular-nums  hover:border-faint"
               />
             </Step>
           </div>
@@ -546,7 +541,7 @@ export default function VarPage() {
                 placeholder="Paste an ESPN video link or ID"
                 className="h-8 flex-1 min-w-[16rem] rounded-lg border border-line bg-canvas px-2.5 text-sm hover:border-faint"
               />
-              <button type="submit" className="pressable h-8 px-3 rounded-lg border border-line text-sm font-medium hover:border-faint">
+              <button type="submit" data-command="Get clip" data-shortcut="g" aria-keyshortcuts="Alt+Shift+g" className="pressable h-8 px-3 rounded-lg border border-line text-sm font-medium hover:border-faint">
                 Get clip
               </button>
             </div>
@@ -564,7 +559,7 @@ export default function VarPage() {
             }}
           >
             <div className="flex flex-wrap items-center gap-3">
-              <label className="pressable h-8 px-3 inline-flex items-center rounded-lg border border-line text-sm font-medium hover:border-faint cursor-pointer">
+              <label data-command="Upload clip" data-shortcut="u" aria-keyshortcuts="Alt+Shift+u" className="pressable h-8 px-3 inline-flex items-center rounded-lg border border-line text-sm font-medium hover:border-faint cursor-pointer">
                 {sending ? "Uploading…" : "Upload your own clip"}
                 <input
                   type="file"
@@ -586,7 +581,7 @@ export default function VarPage() {
             {uploads.list?.length > 0 && (
               <ul className="flex flex-col gap-1">
                 {uploads.list.map((c) => (
-                  <li key={c.id} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-raised/60">
+                  <li key={c.id} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-raised">
                     <span className="flex-1 min-w-0 truncate font-medium">{c.title}</span>
                     <button
                       type="button"
@@ -594,7 +589,7 @@ export default function VarPage() {
                         update({ event: null, clip: c.id, start: null, end: null });
                         setPickerOpen(false);
                       }}
-                      className="pressable shrink-0 text-accent font-medium hover:underline"
+                      className="pressable shrink-0 text-fg font-medium hover:underline"
                       aria-label={`Open your clip ${c.title}`}
                     >
                       Open clip
@@ -631,7 +626,7 @@ export default function VarPage() {
                           aria-label={`${f.home} vs ${f.away}, ${kickoff(f.date)}`}
                           onClick={() => update({ event: f.id, clip: null })}
                           className={`pressable relative w-full flex items-center gap-3 rounded-lg px-3 h-11 text-left text-sm ${
-                            active ? "bg-raised" : "hover:bg-raised/60"
+                            active ? "bg-raised" : "hover:bg-raised"
                           }`}
                         >
                           {active && <span aria-hidden="true" className="absolute left-0 inset-y-2 w-0.5 rounded-full bg-accent" />}
@@ -671,7 +666,7 @@ export default function VarPage() {
                                 setPickerOpen(false);
                               }}
                               className={`pressable relative flex-1 min-w-0 flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm ${
-                                active ? "" : "hover:bg-raised/60"
+                                active ? "" : "hover:bg-raised"
                               }`}
                             >
                               {active && <span aria-hidden="true" className="absolute left-0 inset-y-2 w-0.5 rounded-full bg-accent" />}

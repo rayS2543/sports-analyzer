@@ -95,7 +95,7 @@ function CalibrateOffer({ req, busy, onCalibrate }) {
         . Then the
         replay&rsquo;s challenges are reviewed again. Takes several minutes.
       </p>
-      <button
+      <button data-command="Analyze selected clip" data-shortcut="a" aria-keyshortcuts="Alt+Shift+a"
         type="button"
         onClick={onCalibrate}
         disabled={busy}
@@ -130,7 +130,7 @@ function Confidence({ value, label }) {
         <span className={`absolute inset-y-0 left-0 rounded-full ${value >= RELY ? "bg-fg/70" : "bg-faint"}`} style={{ width: `${pct}%` }} />
         <span aria-hidden="true" className="absolute inset-y-0 w-px bg-canvas" style={{ left: `${RELY * 100}%` }} />
       </span>
-      <span className="font-mono text-[11px] tabular-nums text-faint w-8 text-right">{pct}%</span>
+      <span className="font-mono text-xs tabular-nums text-faint w-8 text-right">{pct}%</span>
     </span>
   );
 }
@@ -371,7 +371,7 @@ function Incident({ inc, open, active, onSelect, combine }) {
         aria-expanded={open}
         aria-controls={`${id}-body`}
         onClick={onSelect}
-        className="pressable w-full flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left rounded-xl hover:bg-raised/60"
+        className="pressable w-full flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left rounded-xl hover:bg-raised"
       >
         <span className="font-mono text-sm tabular-nums text-fg">{formatClock(inc.t)}</span>
         <span className="text-sm text-muted min-w-0 truncate flex-1">{players || "Players not identified"}</span>
@@ -579,7 +579,7 @@ export default function FoulReview({ clip, start, end, time, onSeek, onRecalibra
               sending-off grounds. Takes a few minutes.
             </p>
           )}
-          <button
+          <button data-command="Analyze selected clip" data-shortcut="a" aria-keyshortcuts="Alt+Shift+a"
             type="button"
             onClick={run}
             disabled={busy}

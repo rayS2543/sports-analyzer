@@ -35,7 +35,7 @@ function OutcomeBar({ p }) {
           style={{ width: `${p.away_win_pct}%` }}
         />
       </div>
-      <div className="flex items-center justify-between text-[11px] tabular-nums text-muted">
+      <div className="flex items-center justify-between text-xs tabular-nums text-muted">
         <span className={homeFav ? "text-accent font-semibold" : ""}>{p.home_win_pct}%</span>
         <span className={drawFav ? "text-fg font-semibold" : ""}>Draw {p.draw_pct}%</span>
         <span className={awayFav ? "text-win font-semibold" : ""}>{p.away_win_pct}%</span>
@@ -59,7 +59,7 @@ function Prediction({ p }) {
               {p.home}
             </span>
             {p.home_elo != null && (
-              <span className="text-[11px] tabular-nums text-faint">Elo {p.home_elo}</span>
+              <span className="text-xs tabular-nums text-faint">Elo {p.home_elo}</span>
             )}
           </div>
         </div>
@@ -72,7 +72,7 @@ function Prediction({ p }) {
               {p.away}
             </span>
             {p.away_elo != null && (
-              <span className="text-[11px] tabular-nums text-faint">Elo {p.away_elo}</span>
+              <span className="text-xs tabular-nums text-faint">Elo {p.away_elo}</span>
             )}
           </div>
           <TeamBadge name={p.away} crest={p.away_crest} size="sm" />

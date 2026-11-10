@@ -76,7 +76,7 @@ export function Law11Card({ assessment }) {
       </button>
 
       {expanded && (
-        <div className="rounded-lg bg-raised/60 p-3 text-xs text-muted leading-relaxed flex flex-col gap-2 border border-line/60">
+        <div className="rounded-lg bg-raised p-3 text-xs text-muted leading-relaxed flex flex-col gap-2 border border-line/60">
           <p>
             <strong className="text-fg">IFAB Law 11.1:</strong> A player is in an offside position if:
             any part of the head, body or feet is in the opponents&apos; half (excluding the halfway line) and
@@ -159,7 +159,7 @@ export function Law12Card({ incident }) {
       </button>
 
       {expanded && (
-        <div className="rounded-lg bg-raised/60 p-3 text-xs text-muted leading-relaxed flex flex-col gap-2 border border-line/60">
+        <div className="rounded-lg bg-raised p-3 text-xs text-muted leading-relaxed flex flex-col gap-2 border border-line/60">
           <p>
             <strong className="text-fg">Serious Foul Play:</strong> A tackle or challenge that endangers the safety
             of an opponent or uses excessive force or brutality must be sanctioned as serious foul play (Direct Red).

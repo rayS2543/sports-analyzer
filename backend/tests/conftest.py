@@ -15,7 +15,7 @@ def isolated_db(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def isolated_cache():
+def isolated_cache(isolated_db):
     """Give every test a fresh cache so a cached response from one test
     never leaks into another."""
     cache.clear()

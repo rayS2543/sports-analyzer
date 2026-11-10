@@ -32,7 +32,6 @@ export default function EloPage() {
   return (
     <PageShell back>
       <section className="flex flex-col gap-3 max-w-2xl">
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">Elo</p>
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Power ratings</h1>
         <p className="text-sm sm:text-base text-muted leading-relaxed">
           Live club strength for {selectedLeagueName}, rebuilt from recent results. Tips below split

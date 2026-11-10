@@ -111,7 +111,7 @@ export default function EloRatingsTable({ league, compact = false, initialPayloa
           {compact && rows.length > visible.length && (
             <p className="pt-3 text-xs text-muted">
               Showing top {visible.length} of {rows.length}.{" "}
-              <Link to={`/elo?league=${league}`} className="text-accent hover:underline">
+              <Link to={`/elo?league=${league}`} className="text-fg hover:underline">
                 Full Elo table
               </Link>
             </p>

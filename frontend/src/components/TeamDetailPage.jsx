@@ -177,7 +177,7 @@ function LastLineup({ league, teamName, match }) {
       {!error && detail && !detail.available && (
         <EmptyNote>
           Lineup not available yet.{" "}
-          <Link to={to} className="text-accent font-medium hover:underline">
+          <Link to={to} className="text-fg font-medium hover:underline">
             Open match page
           </Link>
         </EmptyNote>
@@ -275,7 +275,7 @@ export default function TeamDetailPage() {
                 {elo.delta}
               </span>
               <span className="text-faint"> vs baseline · </span>
-              <Link to={`/elo?league=${league}`} className="text-accent hover:underline">
+              <Link to={`/elo?league=${league}`} className="text-fg hover:underline">
                 Full table
               </Link>
             </p>
@@ -290,7 +290,7 @@ export default function TeamDetailPage() {
       {!error && team && (
         <>
           <Section title="Season so far" aside={team.standing ? `#${team.standing.position}` : null}>
-            <StandingStrip standing={team.standing} />
+            {team.load_errors?.standing ? <ErrorNote>{team.load_errors.standing}</ErrorNote> : <StandingStrip standing={team.standing} />}
             {team.form ? (
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mt-4">
                 <div className="flex gap-1.5">
@@ -303,6 +303,8 @@ export default function TeamDetailPage() {
                   {team.matches_considered} matches
                 </p>
               </div>
+            ) : team.load_errors?.recent_matches ? (
+              <ErrorNote>{team.load_errors.recent_matches}</ErrorNote>
             ) : (
               <EmptyNote>No recent results yet.</EmptyNote>
             )}
@@ -310,11 +312,11 @@ export default function TeamDetailPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-start">
             <Section title="Last lineup" aside="Starting XI">
-              <LastLineup league={league} teamName={displayName} match={team.recent_matches[0]} />
+              {team.load_errors?.recent_matches ? <ErrorNote>{team.load_errors.recent_matches}</ErrorNote> : <LastLineup league={league} teamName={displayName} match={team.recent_matches[0]} />}
             </Section>
 
             <Section title="Upcoming" aside={team.upcoming_matches.length ? `${team.upcoming_matches.length}` : null}>
-              {team.upcoming_matches.length === 0 ? (
+              {team.load_errors?.upcoming_matches ? <ErrorNote>{team.load_errors.upcoming_matches}</ErrorNote> : team.upcoming_matches.length === 0 ? (
                 <EmptyNote>No upcoming fixtures scheduled.</EmptyNote>
               ) : (
                 <ul className="flex flex-col">
@@ -333,7 +335,7 @@ export default function TeamDetailPage() {
           </div>
 
           <Section title="Recent results" aside={team.recent_matches.length ? `${team.recent_matches.length}` : null}>
-            {team.recent_matches.length === 0 ? (
+            {team.load_errors?.recent_matches ? <ErrorNote>{team.load_errors.recent_matches}</ErrorNote> : team.recent_matches.length === 0 ? (
               <EmptyNote>No finished matches found.</EmptyNote>
             ) : (
               <ul className="flex flex-col">
@@ -350,7 +352,7 @@ export default function TeamDetailPage() {
           </Section>
 
           <Section title="Squad" aside={team.squad.length ? `${team.squad.length} players` : null}>
-            {team.squad.length === 0 ? (
+            {team.load_errors?.profile ? <ErrorNote>{team.load_errors.profile}</ErrorNote> : team.squad.length === 0 ? (
               <EmptyNote>Squad not available for this club.</EmptyNote>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

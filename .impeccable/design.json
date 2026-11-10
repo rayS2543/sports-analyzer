@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "title": "Design System: Sports Analyzer",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "navigation-light",
+        "value": "0 8px 28px rgb(0 0 0 / .07), inset 0 1px 0 rgb(255 255 255 / .6)"
+      },
+      {
+        "name": "navigation-dark",
+        "value": "0 8px 28px rgb(0 0 0 / .24), inset 0 1px 0 rgb(255 255 255 / .08)"
+      },
+      {
+        "name": "sheet",
+        "value": "0 20px 80px rgb(0 0 0 / .22)"
+      }
+    ],
+    "motion": [
+      {
+        "name": "pressable",
+        "value": "background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "1100px"
+      },
+      {
+        "name": "mobile",
+        "value": "767px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Content section",
+      "kind": "card",
+      "refersTo": "content-section",
+      "html": "<section class=\"ds-section\">Sports content</section>",
+      "css": ".ds-section { background: rgb(var(--surface, 255 255 255)); color: rgb(var(--fg, 28 28 30)); border: 1px solid rgb(var(--line, 198 198 200) / .35); border-radius: 20px; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }"
+    },
+    {
+      "name": "Navigation link",
+      "kind": "nav",
+      "html": "<a class=\"ds-nav\" href=\"#matches\" aria-current=\"page\">Matches</a>",
+      "css": ".ds-nav { display: inline-flex; align-items: center; min-height: 48px; min-width: 44px; padding: 10px 12px; border-radius: 12px; color: rgb(var(--fg, 28 28 30)); background: rgb(var(--fg, 28 28 30) / .08); text-decoration: none; font: 650 .9375rem -apple-system, BlinkMacSystemFont, system-ui, sans-serif; } .ds-nav:hover { background: rgb(var(--fg, 28 28 30) / .06); } .ds-nav:focus-visible { outline: 3px solid rgb(var(--accent, 0 102 214)); outline-offset: 3px; }"
+    }
+  ]
+}

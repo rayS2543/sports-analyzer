@@ -26,7 +26,7 @@ export default function LeagueSelector({ league, onChange, onLeaguesLoaded }) {
 
   return (
     <nav aria-label="Choose league" className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto [scrollbar-width:none]">
-      <ul className="flex gap-6 border-b border-line min-w-max">
+      <ul className="league-segments">
         {leagues.map((l) => {
           const active = l.code === league;
           return (
@@ -35,17 +35,11 @@ export default function LeagueSelector({ league, onChange, onLeaguesLoaded }) {
                 type="button"
                 aria-current={active ? "true" : undefined}
                 onClick={() => onChange(l.code)}
-                className={`relative h-10 text-sm font-medium transition-colors duration-150 ${
+                className={`relative text-sm font-medium transition-colors duration-150 ${
                   active ? "text-fg" : "text-muted hover:text-fg"
                 }`}
               >
                 {l.name}
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-accent transition-transform duration-200 ease-out origin-center ${
-                    active ? "scale-x-100" : "scale-x-0"
-                  }`}
-                />
               </button>
             </li>
           );

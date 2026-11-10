@@ -2,9 +2,9 @@ import { API_BASE } from "../apiBase";
 import React, { useEffect, useState } from "react";
 
 export const chipClasses = (active) =>
-  `pressable shrink-0 rounded-full px-3.5 h-8 text-sm font-medium border whitespace-nowrap ${
+  `pressable shrink-0 rounded-xl px-3.5 h-11 text-sm font-medium border whitespace-nowrap ${
     active
-      ? "bg-accent border-accent text-accent-fg"
+      ? "bg-raised border-faint text-fg"
       : "border-line text-muted hover:text-fg hover:border-faint"
   }`;
 

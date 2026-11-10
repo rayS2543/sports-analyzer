@@ -336,18 +336,28 @@ def get_team_detail():
         if listed is None:
             return jsonify({"error": f"Team '{name}' not found in {league}"}), 404
 
-        detail = get(f"/teams/{listed['id']}")
-        finished_payload = get(
-            f"/teams/{listed['id']}/matches",
-            params={"status": "FINISHED", "limit": TEAM_RECENT_LIMIT},
-        )
-        upcoming_payload = get(
-            f"/teams/{listed['id']}/matches",
-            params={"status": "SCHEDULED", "limit": TEAM_UPCOMING_LIMIT},
-        )
-        standing = _standing_for_team(league, listed["name"])
     except FootballDataError as e:
         return jsonify({"error": e.message}), e.status_code
+
+    load_errors = {}
+
+    def load_section(section, fetch, fallback):
+        try:
+            return fetch()
+        except FootballDataError as error:
+            load_errors[section] = error.message
+            return fallback
+
+    detail = load_section("profile", lambda: get(f"/teams/{listed['id']}"), {})
+    finished_payload = load_section("recent_matches", lambda: get(
+            f"/teams/{listed['id']}/matches",
+            params={"status": "FINISHED", "limit": TEAM_RECENT_LIMIT},
+        ), {})
+    upcoming_payload = load_section("upcoming_matches", lambda: get(
+            f"/teams/{listed['id']}/matches",
+            params={"status": "SCHEDULED", "limit": TEAM_UPCOMING_LIMIT},
+        ), {})
+    standing = load_section("standing", lambda: _standing_for_team(league, listed["name"]), None)
 
     recent = []
     for match in finished_payload.get("matches") or []:
@@ -407,6 +417,7 @@ def get_team_detail():
             if coach.get("name")
             else None,
             "league": league,
+            "load_errors": load_errors,
             "standing": standing,
             "form": form["form"],
             "form_points": form["points"],

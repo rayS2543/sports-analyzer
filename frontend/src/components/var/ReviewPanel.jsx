@@ -83,11 +83,11 @@ export default function ReviewPanel({ state, active, onOpen, onCandidate, labelF
                       type="button"
                       aria-pressed={on}
                       onClick={() => onCandidate(c.track_id)}
-                      className={`pressable w-full flex items-center gap-3 rounded-lg px-3 h-10 text-left text-sm ${on ? "bg-raised" : "hover:bg-raised/60"}`}
+                      className={`pressable w-full flex items-center gap-3 rounded-lg px-3 h-10 text-left text-sm ${on ? "bg-raised" : "hover:bg-raised"}`}
                     >
                       <span aria-hidden="true" className={`w-2 h-2 rounded-full ${tone.bar}`} />
                       <span className="font-medium tabular-nums">{labelFor(c.track_id)}</span>
-                      {c.track_id === keyId && <span className="hidden sm:inline text-[11px] text-faint whitespace-nowrap">most advanced</span>}
+                      {c.track_id === keyId && <span className="hidden sm:inline text-xs text-faint whitespace-nowrap">most advanced</span>}
                       <span className={`ml-auto text-xs font-medium ${tone.text}`}>{tone.label}</span>
                       <span className="w-20 text-right font-mono text-xs tabular-nums text-muted">{signed(c.margin_m)}</span>
                     </button>
@@ -98,7 +98,7 @@ export default function ReviewPanel({ state, active, onOpen, onCandidate, labelF
         </div>
       )}
 
-      <button type="button" onClick={onManual} className="pressable self-start text-sm font-medium text-accent hover:underline">
+      <button type="button" onClick={onManual} className="pressable self-start text-sm font-medium text-fg hover:underline">
         Check a different moment or player
       </button>
     </div>

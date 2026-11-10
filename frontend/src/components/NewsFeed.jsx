@@ -36,11 +36,11 @@ export default function NewsFeed({ teams }) {
   return (
     <ul className="flex flex-col">
       {items.map((a, idx) => (
-        <li key={idx} className="flex items-baseline gap-4 py-3 border-b border-line/60 last:border-0 text-sm">
-          <a href={a.link} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate font-medium text-fg hover:text-accent">
+        <li key={idx} className="flex flex-col gap-2 py-5 border-b border-line/60 last:border-0 text-base">
+          <a href={a.link} target="_blank" rel="noreferrer" className="min-w-0 flex-1 font-semibold text-fg hover:underline leading-relaxed">
             {a.title}
           </a>
-          {teams.length > 1 && <span className="shrink-0 text-xs text-faint">{a.team_name}</span>}
+          <span className="text-sm text-muted">{teams.length > 1 && a.team_name}{teams.length > 1 && a.published && " · "}{a.published && new Date(a.published).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
         </li>
       ))}
     </ul>

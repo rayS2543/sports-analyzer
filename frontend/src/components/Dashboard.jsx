@@ -107,7 +107,7 @@ export default function Dashboard() {
             </p>
             <Link
               to={`/elo?league=${selectedLeague}`}
-              className="pressable self-start text-sm font-medium text-accent hover:underline"
+              className="pressable self-start text-sm font-medium text-fg hover:underline"
             >
               Open Elo ratings
             </Link>

@@ -144,3 +144,14 @@ Both suites run automatically in CI (see `.github/workflows/ci.yml`).
 Match history for `/analytics/form` is stored in a SQLite file at
 `backend/data.db` by default (git-ignored). Override the path with the
 `SPORTS_ANALYZER_DB_PATH` environment variable.
+
+The football-data.org client shares a rolling request budget across the server's
+eight threads and persists it in SQLite across restarts. The default is the free
+plan's 10 requests/minute; set `FOOTBALL_REQUESTS_PER_MINUTE` to your plan's actual
+allowance. A 429 pauses provider calls until `Retry-After` or
+`X-RequestCounter-Reset` expires (60 seconds if neither is usable), while cached
+responses remain available. Denied resources are remembered for an hour. Upcoming
+fixtures are cached for 15 minutes; today's fixtures keep their 60-second TTL.
+Club pages retain available sections and report individual sections that could
+not load. The shared budget assumes the configured single worker; multiple
+workers or replicas need a shared atomic quota service.

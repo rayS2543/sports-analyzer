@@ -1,6 +1,9 @@
 import json
 import os
 import threading
+import time
+import math
+from email.utils import parsedate_to_datetime
 
 import requests
 
@@ -13,6 +16,10 @@ TTL_STANDINGS = 1800  # 30m
 TTL_FINISHED_MATCHES = 86400  # 24h
 TTL_LIVE_FIXTURES = 60  # 60s
 DEFAULT_TTL = 180  # 3m
+TTL_UPCOMING = 900  # 15m: future schedules do not need live-score polling
+_BUDGET_KEY = "football-data:request-times"
+_COOLDOWN_KEY = "football-data:cooldown"
+_quota_lock = threading.Lock()
 
 _locks = {}
 _locks_guard = threading.Lock()
@@ -52,7 +59,62 @@ def _resolve_ttl(path, params):
         return TTL_FINISHED_MATCHES
     if params and params.get("dateFrom") and params.get("dateFrom") == params.get("dateTo"):
         return TTL_LIVE_FIXTURES
+    if params and params.get("status") in ("SCHEDULED", "SCHEDULED,TIMED"):
+        return TTL_UPCOMING
     return DEFAULT_TTL
+
+
+def _rate_limit_error(seconds):
+    seconds = max(1, math.ceil(seconds))
+    return FootballDataError(
+        f"Football data rate limit reached. Try again in {seconds} seconds.",
+        status_code=429,
+        data={"retry_after": seconds},
+    )
+
+
+def _reserve_request():
+    # The deployed server has one worker with eight threads. Persist the rolling
+    # budget so a restart doesn't immediately spend another minute's quota.
+    with _quota_lock:
+        now = time.time()
+        cooldown, _ = db.cache_get(_COOLDOWN_KEY)
+        if cooldown is not None and cooldown > now:
+            raise _rate_limit_error(cooldown - now)
+        history, _ = db.cache_get(_BUDGET_KEY)
+        history = [stamp for stamp in (history or []) if stamp > now - 60]
+        try:
+            limit = max(1, int(os.getenv("FOOTBALL_REQUESTS_PER_MINUTE", "10")))
+        except ValueError:
+            limit = 10
+        if len(history) >= limit:
+            raise _rate_limit_error(history[0] + 60 - now)
+        db.cache_set(_BUDGET_KEY, [*history, now], 60)
+
+
+def _retry_delay(response):
+    headers = getattr(response, "headers", {})
+    for name in ("Retry-After", "X-RequestCounter-Reset"):
+        value = headers.get(name)
+        if value is None:
+            continue
+        try:
+            seconds = float(value)
+        except (TypeError, ValueError):
+            try:
+                seconds = parsedate_to_datetime(value).timestamp() - time.time()
+            except (TypeError, ValueError, OverflowError):
+                continue
+        if math.isfinite(seconds) and seconds > 0:
+            return math.ceil(seconds)
+    return 60
+
+
+def _cool_down(seconds):
+    with _quota_lock:
+        current, _ = db.cache_get(_COOLDOWN_KEY)
+        until = max(current or 0, time.time() + seconds)
+        db.cache_set(_COOLDOWN_KEY, until, until - time.time())
 
 
 def get(path, params=None, ttl_seconds=None):
@@ -83,6 +145,16 @@ def get(path, params=None, ttl_seconds=None):
 
         ttl = ttl_seconds if ttl_seconds is not None else _resolve_ttl(path, params)
 
+        denied, expired = db.cache_get(f"football-data:denied:{cache_key}")
+        if denied and not expired:
+            raise FootballDataError(denied, status_code=403)
+        try:
+            _reserve_request()
+        except FootballDataError:
+            if cached_data is not None:
+                return cached_data
+            raise
+
         try:
             response = requests.get(
                 f"{BASE_URL}{path}",
@@ -96,17 +168,17 @@ def get(path, params=None, ttl_seconds=None):
             raise FootballDataError(f"Could not reach football-data.org: {e}", status_code=502)
 
         if response.status_code == 403:
-            raise FootballDataError(
-                "This competition isn't available on the current football-data.org plan.",
-                status_code=403,
-            )
+            message = "This competition isn't available on the current football-data.org plan."
+            db.cache_set(f"football-data:denied:{cache_key}", message, 3600)
+            raise FootballDataError(message, status_code=403)
         if response.status_code == 429:
+            delay = _retry_delay(response)
+            _cool_down(delay)
             if cached_data is not None:
                 return cached_data
-            raise FootballDataError(
-                "football-data.org rate limit hit, please try again shortly.",
-                status_code=429,
-            )
+            raise _rate_limit_error(delay)
+        if getattr(response, "headers", {}).get("X-Requests-Available-Minute") == "0":
+            _cool_down(_retry_delay(response))
         if not response.ok:
             if cached_data is not None:
                 return cached_data

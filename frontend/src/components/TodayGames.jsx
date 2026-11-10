@@ -69,14 +69,14 @@ function MatchTile({ m }) {
     </>
   );
 
-  const base = `flex flex-col gap-4 rounded-xl border bg-surface p-4 ${isLive ? "border-live/40" : "border-line"}`;
+  const base = `match-tile flex flex-col gap-4 p-5 ${isLive ? "border-line" : "border-line"}`;
 
   if (!isFinished) return <li className={base}>{body}</li>;
 
   const to = `/match/${encodeMatchId({ league: m.league_code, date: m.kickoff.slice(0, 10), home: m.home, away: m.away })}`;
   return (
     <li>
-      <Link to={to} className={`${base} pressable h-full hover:border-faint hover:bg-raised/60`}>
+      <Link to={to} className={`${base} pressable h-full hover:border-faint hover:bg-raised`}>
         {body}
       </Link>
     </li>
@@ -140,7 +140,7 @@ export default function TodayGames({ initialMatches }) {
   return (
     <section className="flex flex-col gap-5" aria-labelledby="today-heading">
       <div className="flex flex-col gap-1">
-        <h2 id="today-heading" className="text-2xl sm:text-3xl font-semibold tracking-tight">
+        <h2 id="today-heading" className="text-3xl sm:text-4xl font-semibold tracking-tight">
           Today&rsquo;s games
         </h2>
         <p className="text-sm text-muted">

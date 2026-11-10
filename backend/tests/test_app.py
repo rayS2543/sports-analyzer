@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import pytest
 import requests
+import db
 
 _match_ids = itertools.count(1)
 
@@ -212,6 +213,8 @@ def test_matches_today_uses_fotmob_when_football_data_has_no_ucl_access(client):
     assert ("Real Madrid", "RB Leipzig", "CL") in rows
 
     # A football-data row for the same fixture is not duplicated by FotMob's name.
+    # This is a new provider-access scenario, outside the denied-resource cache.
+    db.cache_clear()
     with (
         patch("football_client.requests.get", side_effect=_route_today("", {"domestic": {"matches": [already]}})),
         patch("routes.football.champions_league_fixtures", return_value=[fotmob_match]),

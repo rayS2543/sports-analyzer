@@ -319,7 +319,7 @@ export default function PitchScene({
         role="img"
         aria-label="3D reconstruction. Player positions are estimated from the broadcast video; bodies are assumed, stylised figures."
         className="absolute inset-0"
-        style={{ background: "radial-gradient(130% 80% at 50% 0%, rgb(var(--raised)) 0%, rgb(var(--canvas)) 62%)" }}
+        style={{ background: "rgb(var(--surface))" }}
       />
       {moved && (
         <button
@@ -328,7 +328,7 @@ export default function PitchScene({
             ctxRef.current?.home(!reducedMotion);
             setMoved(false);
           }}
-          className="pressable absolute top-2 right-2 rounded-md bg-canvas/85 backdrop-blur-sm border border-line px-2.5 h-7 text-xs text-muted hover:text-fg"
+          className="pressable absolute top-2 right-2 rounded-md bg-surface border border-line px-2.5 h-7 text-xs text-muted hover:text-fg"
         >
           Reset camera
         </button>

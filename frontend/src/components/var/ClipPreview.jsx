@@ -194,7 +194,7 @@ export default function ClipPreview({ clip, windows, onAnalyze, onOpenWindow }) 
         </div>
 
         <div className="flex flex-col gap-2">
-          <button
+          <button data-command="Analyze selected clip" data-shortcut="a" aria-keyshortcuts="Alt+Shift+a"
             type="button"
             disabled={!win}
             onClick={() => onAnalyze(win)}

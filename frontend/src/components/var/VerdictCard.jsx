@@ -27,7 +27,7 @@ function MarginRuler({ margin, uncertainty, verdict }) {
           style={{ left: pos(margin) }}
         />
       </div>
-      <figcaption className="flex justify-between text-[11px] text-faint">
+      <figcaption className="flex justify-between text-xs text-faint">
         <span>← Onside side</span>
         <span className="text-accent/80">Offside line</span>
         <span>Offside side →</span>

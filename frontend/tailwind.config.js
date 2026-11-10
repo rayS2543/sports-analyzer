@@ -20,7 +20,17 @@ export default {
         live: token("live"),
       },
       fontFamily: {
-        sans: ['"Geist Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["-apple-system", "BlinkMacSystemFont", "system-ui", "sans-serif"],
+      },
+      fontSize: {
+        xs: ["var(--type-caption)", { lineHeight: "1.4" }],
+        sm: ["var(--type-subheadline)", { lineHeight: "1.5" }],
+        base: ["var(--type-body)", { lineHeight: "1.5" }],
+        lg: ["var(--type-headline)", { lineHeight: "1.4" }],
+        xl: ["var(--type-title3)", { lineHeight: "1.3" }],
+        "2xl": ["var(--type-title2)", { lineHeight: "1.25" }],
+        "3xl": ["var(--type-title1)", { lineHeight: "1.2" }],
+        "4xl": ["var(--type-large-title)", { lineHeight: "1.15" }],
       },
       transitionTimingFunction: {
         out: "cubic-bezier(0.23, 1, 0.32, 1)",

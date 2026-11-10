@@ -42,7 +42,7 @@ function PlayerRow({ player, expanded, onToggle }) {
             ))}
           </dl>
           {player.profile_id && (
-            <Link to={`/player/${player.profile_id}`} className="self-start text-accent font-medium hover:underline">
+            <Link to={`/player/${player.profile_id}`} className="self-start text-fg font-medium hover:underline">
               Full profile <span aria-hidden="true">→</span>
             </Link>
           )}

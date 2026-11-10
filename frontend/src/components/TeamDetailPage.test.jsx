@@ -123,4 +123,18 @@ describe("TeamDetailPage", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Team not found");
   });
+
+  it("keeps the squad visible and identifies rate-limited sections", async () => {
+    fetch.mockImplementation((url) => Promise.resolve({ json: async () => String(url).includes("/teams/detail") ? {
+      ...sampleTeam,
+      standing: null,
+      upcoming_matches: [],
+      load_errors: { standing: "Retry standings in 20 seconds.", upcoming_matches: "Retry fixtures in 20 seconds." },
+    } : {} }));
+    renderPage();
+    expect(await screen.findByText("Vinicius Junior")).toBeInTheDocument();
+    expect(screen.getByText("Retry standings in 20 seconds.")).toBeInTheDocument();
+    expect(screen.getByText("Retry fixtures in 20 seconds.")).toBeInTheDocument();
+    expect(screen.queryByText("No upcoming fixtures scheduled.")).not.toBeInTheDocument();
+  });
 });

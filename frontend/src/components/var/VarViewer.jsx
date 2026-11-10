@@ -34,7 +34,7 @@ const PRESETS = [
 
 export function Segmented({ label, options, value, onChange, size = "sm" }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full overflow-x-auto [scrollbar-width:none] rounded-lg border border-line bg-canvas/60 p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full overflow-x-auto [scrollbar-width:none] rounded-lg border border-line bg-surface p-0.5">
       {options.map(([v, text]) => (
         <button
           key={v}
@@ -159,12 +159,12 @@ function Timeline({ analysis, win, frames, time, playing, onSeek, onToggle, onSt
                 aria-label={`Pass at ${formatClock(e.t)}, Team ${e.team}`}
                 title={e.reason}
                 style={{ left: pct(e.t) }}
-                className={`pressable absolute top-0 -translate-x-1/2 inline-flex items-center gap-1 h-5 px-1.5 rounded text-[10px] font-semibold uppercase tracking-wide ${
-                  on ? "bg-accent text-accent-fg" : "bg-raised text-muted hover:text-fg ring-1 ring-line"
+                className={`pressable absolute top-0 -translate-x-1/2 inline-flex items-center gap-1 h-5 px-1.5 rounded text-xs font-semibold uppercase tracking-wide ${
+                  on ? "bg-fg text-canvas" : "bg-raised text-muted hover:text-fg ring-1 ring-line"
                 }`}
               >
                 Pass
-                <span aria-hidden="true" className={`absolute left-1/2 -bottom-1 -ml-1 w-2 h-2 rotate-45 ${on ? "bg-accent" : "bg-raised"}`} />
+                <span aria-hidden="true" className={`absolute left-1/2 -bottom-1 -ml-1 w-2 h-2 rotate-45 ${on ? "bg-fg" : "bg-raised"}`} />
               </button>
             );
           })}
@@ -183,7 +183,7 @@ function Timeline({ analysis, win, frames, time, playing, onSeek, onToggle, onSt
               style={{ left: pct(a), width: `${((b - a) / span) * 100}%` }}
               title={calibrated ? `Shot ${i + 1} · ${Math.round(s.calibrated_ratio * 100)}% calibrated` : `Shot ${i + 1} · no calibrated view`}
             >
-              <span className="absolute left-1.5 top-1 text-[10px] font-medium text-faint whitespace-nowrap">
+              <span className="absolute left-1.5 top-1 text-xs font-medium text-faint whitespace-nowrap">
                 {calibrated ? `Shot ${i + 1}` : "Uncalibrated"}
               </span>
             </div>
@@ -221,7 +221,7 @@ function Timeline({ analysis, win, frames, time, playing, onSeek, onToggle, onSt
 function StepLabel({ n, children }) {
   return (
     <h4 className="flex items-center gap-2 text-sm font-medium">
-      <span className="grid place-items-center w-5 h-5 rounded-full border border-line text-[11px] text-muted tabular-nums">{n}</span>
+      <span className="grid place-items-center w-5 h-5 rounded-full border border-line text-xs text-muted tabular-nums">{n}</span>
       {children}
     </h4>
   );
@@ -296,7 +296,7 @@ function ManualCheck({ sel, teams, selected, onSelect, team, onTeam, direction, 
         </div>
       </div>
       <div className="flex flex-col gap-2 pt-1">
-        <button
+        <button data-command="Analyze selected clip" data-shortcut="a" aria-keyshortcuts="Alt+Shift+a"
           type="button"
           onClick={onCheck}
           disabled={!!blocked || checking}
@@ -636,7 +636,7 @@ export default function VarViewer({ analysis, clipId, clipMeta, league, event, o
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 border-t border-line text-[11px] text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 border-t border-line text-xs text-muted">
               <label className="inline-flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -678,7 +678,7 @@ export default function VarViewer({ analysis, clipId, clipMeta, league, event, o
               />
               {sel.status !== "ok" && (
                 <div className="absolute inset-0 grid place-items-center p-6 text-center var-hatch-strong">
-                  <div className="flex flex-col items-center gap-2 max-w-xs rounded-xl bg-canvas/85 backdrop-blur-sm border border-line px-5 py-4">
+                  <div className="flex flex-col items-center gap-2 max-w-xs rounded-xl bg-surface border border-line px-5 py-4">
                     <p className="text-sm font-semibold">
                       {
                         {
@@ -698,7 +698,7 @@ export default function VarViewer({ analysis, clipId, clipMeta, league, event, o
                       }
                     </p>
                     {calibratedT != null && (
-                      <button type="button" onClick={() => seek(calibratedT)} className="pressable mt-1 text-xs font-medium text-accent hover:underline">
+                      <button type="button" onClick={() => seek(calibratedT)} className="pressable mt-1 text-xs font-medium text-fg hover:underline">
                         {sel.status === "outside" ? "Back to the analysed window" : "Jump to nearest calibrated frame"}
                       </button>
                     )}
@@ -709,13 +709,13 @@ export default function VarViewer({ analysis, clipId, clipMeta, league, event, o
                 <button
                   type="button"
                   onClick={() => seek(assessment.frame_t)}
-                  className="pressable absolute top-2 left-2 rounded-md bg-canvas/85 backdrop-blur-sm border border-line px-2.5 h-7 text-xs text-muted hover:text-fg"
+                  className="pressable absolute top-2 left-2 rounded-md bg-surface border border-line px-2.5 h-7 text-xs text-muted hover:text-fg"
                 >
                   Offside line is for {formatClock(assessment.frame_t)} · Jump there
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 border-t border-line text-[11px] text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 border-t border-line text-xs text-muted">
               <div className="flex flex-wrap gap-x-3 gap-y-1">
                 <Swatch color={colorA.body} label="Team A" />
                 <Swatch color={colorB.body} label="Team B" />

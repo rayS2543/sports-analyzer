@@ -66,7 +66,7 @@ function Check({ c }) {
           )}
         </div>
       ))}
-      <Link to={`/var?clip=${c.clip.id}&start=${start}&end=${end}`} className="pressable self-start text-sm text-accent font-medium hover:underline" aria-label={`Open ${c.clip.title} in the viewer`}>
+      <Link to={`/var?clip=${c.clip.id}&start=${start}&end=${end}`} className="pressable self-start text-sm text-fg font-medium hover:underline" aria-label={`Open ${c.clip.title} in the viewer`}>
         Open in the viewer
       </Link>
     </li>
@@ -112,7 +112,7 @@ export default function ChecksPage() {
       <header className="flex flex-col gap-3 max-w-2xl">
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">Virtual VAR</p>
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Offside checks</h1>
-        <p className="text-muted text-[15px] leading-relaxed">
+        <p className="text-muted text-sm leading-relaxed">
           The recent La Liga goal clips ESPN lists, checked automatically: each clip&apos;s live build-up is analysed and every pass is read for offside. This is a
           position, not a call: involvement and restarts cannot be judged from the footage, and official decisions are never used.
         </p>
