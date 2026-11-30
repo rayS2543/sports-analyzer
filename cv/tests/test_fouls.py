@@ -245,6 +245,45 @@ def test_people_cut_by_the_frame_edge_are_not_candidates():
     assert cands == []
 
 
+def test_hits_half_a_second_apart_are_one_challenge():
+    def pair(times):
+        a = player(1, "A", 50.0, 30.0, [0, 0, 10, 40])
+        b = player(2, "B", 50.4, 30.0, [20, 0, 30, 40])
+        cands, total = fouls.find_candidates({"frames": [frame(t, [a, b]) for t in times]})
+        return cands, total
+
+    one, total = pair([10.0, 10.0 + fouls.MERGE_GAP_S])
+    assert total == 1 and one[0]["hits"] == 2
+    assert (one[0]["t0"], one[0]["t1"]) == pytest.approx((10.0, 10.5))
+    # The gap is measured from the previous hit, so three steps of 0.5 s stay one challenge.
+    chain, total = pair([10.0, 10.5, 11.0])
+    assert total == 1 and chain[0]["hits"] == 3 and (chain[0]["t0"], chain[0]["t1"]) == pytest.approx((10.0, 11.0))
+    # Added to 10.0, the next float after 0.5 rounds back to the boundary. Step the timestamp itself.
+    later = math.nextafter(10.0 + fouls.MERGE_GAP_S, math.inf)
+    split, total = pair([10.0, later])
+    assert total == 2 and sorted(c["hits"] for c in split) == [1, 1]
+    assert sorted(c["t0"] for c in split) == pytest.approx([10.0, later])
+
+
+def test_uncalibrated_contact_includes_feet_half_a_box_apart():
+    a = player(1, "A", None, None, [100, 100, 140, 200])
+    height = 100.0
+    limit = 0.5 * height
+
+    def other(bottom):
+        return player(2, "B", None, None, [110, bottom - height, 150, bottom])
+
+    on, _ = fouls.find_candidates({"frames": [frame(1.0, [a, other(200 + limit)], ok=False)]})
+    assert [c["track_ids"] for c in on] == [[1, 2]]
+    past = math.nextafter(200 + limit, math.inf)
+    off, _ = fouls.find_candidates({"frames": [frame(1.0, [a, other(past)], ok=False)]})
+    assert off == []
+    # Boxes that only share an edge do not overlap, even when the feet are level.
+    touching = player(2, "B", None, None, [140, 100, 180, 200])
+    edge, _ = fouls.find_candidates({"frames": [frame(1.0, [a, touching], ok=False)]})
+    assert edge == []
+
+
 def test_dogso_factors_count_defenders_in_corridor(broadcast):
     _, G = broadcast
     challenger = player(5, "B", 80, 34, None)

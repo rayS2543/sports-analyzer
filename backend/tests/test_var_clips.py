@@ -51,14 +51,44 @@ def test_no_footage_is_distinct_from_provider_failure(client):
 
 
 def test_classify_separates_recaps_from_single_incidents():
-    from routes.var_clips import classify
+    from routes.var_clips import HIGHLIGHT_SECONDS, classify
     assert classify("Real Madrid's opener wiped off by VAR", 48) == "offside"
     assert classify("Carlos Espi's bicycle kick ruled out after VAR review", 58) == "offside"
     assert classify("Mbapp\u00e9 is sent off for reckless challenge", 65) == "foul"
     assert classify("Real Madrid vs. Alav\u00e9s highlights", 90) == "highlights"
     assert classify("Goal ruled out for offside", 300) == "highlights"  # too long to be one incident
+    assert classify("Goal ruled out for offside", HIGHLIGHT_SECONDS) == "offside"
+    assert classify("Goal ruled out for offside", HIGHLIGHT_SECONDS + 1) == "highlights"
+    assert classify("Espi sent off in the highlights", 40) == "highlights"  # the recap word wins
     assert classify("Great save by the keeper", 30) == "other"
     assert classify(None, None) == "other"
+
+
+def test_a_two_minute_clip_can_be_the_review_and_a_recap_cannot(monkeypatch):
+    from routes import var_clips
+    commentary = [
+        {"text": "Offside, Real Madrid. Carlos Espi is caught offside.", "time": {"displayValue": "87'"}},
+        {"text": "GOAL OVERTURNED BY VAR: Carlos Espi (Real Madrid) scores but the goal is ruled out after a VAR review.", "time": {"displayValue": "87'"}},
+        {"text": "VAR Decision: Goal Barcelona 1-0 Getafe.", "time": {"displayValue": "20'"}},
+    ]
+    monkeypatch.setattr(var_clips, "_get", lambda league, resource, **params: {"commentary": commentary})
+    source = "https://espnmedia-cdn.akamaized.net/1.mp4"
+
+    def clip(id_, seconds, title, url=source):
+        return {"id": id_, "title": title, "duration_seconds": seconds, "source_url": url}
+
+    clips = [
+        clip("long", var_clips.HIGHLIGHT_SECONDS + 1, "Espi ruled out"),
+        clip("recap", 30, "Espi highlights"),
+        clip("bare", 40, "Espi ruled out", url=None),
+        clip("first", 40, "Carlos ruled out"),
+        clip("ok", var_clips.HIGHLIGHT_SECONDS, "Espi ruled out"),
+    ]
+    found = var_clips.var_incidents("PD", "9", clips)
+    assert [(r["minute"], r["outcome"], r["player"], None if r["clip"] is None else r["clip"]["id"]) for r in found] == [
+        ("87'", "goal ruled out", "Carlos Espi", "ok"),
+        ("20'", "goal confirmed", None, None),
+    ]
 
 
 def test_discover_lists_short_offside_clips_across_days_and_skips_recaps(client):
@@ -85,6 +115,51 @@ def test_discover_rejects_bad_ranges_without_calling_the_provider(client, query)
     with patch("routes.var_clips.requests.get") as get:
         assert client.get(f"/var/discover?{query}").status_code == 400
     get.assert_not_called()
+
+
+def test_discover_allows_thirteen_days_and_refuses_the_fourteenth(client):
+    calls = []
+
+    def fake_get(url, params=None, timeout=None):
+        calls.append(params["dates"])
+        return response({"events": []})
+
+    with patch("routes.var_clips.requests.get", side_effect=fake_get):
+        allowed = client.get("/var/discover?league=PD&from=2026-03-01&to=2026-03-14")
+    assert allowed.status_code == 200 and allowed.json["clips"] == [] and allowed.json["reviews"] == []
+    assert calls == [f"202603{day:02d}" for day in range(1, 15)]
+    with patch("routes.var_clips.requests.get") as get:
+        assert client.get("/var/discover?league=PD&from=2026-03-01&to=2026-03-15").status_code == 400
+    get.assert_not_called()
+
+
+def test_discover_kind_keeps_fouls_and_offside_reviews_apart(client):
+    def video(i, title, seconds):
+        return {"id": i, "headline": title, "duration": seconds,
+                "links": {"source": {"href": f"https://espnmedia-cdn.akamaized.net/{i}.mp4"}}}
+
+    def fake_get(url, params=None, timeout=None):
+        if url.endswith("/scoreboard"):
+            return response({"events": [{"id": "9", "name": "Match", "competitions": [{"status": {"type": {"state": "post"}}}]}]})
+        return response({"videos": [
+            video(9, "Carlos Espi wiped off by VAR", 121),
+            video(1, "Carlos Espi wiped off by VAR", 40),
+            video(2, "Mbappé is sent off for reckless challenge", 50),
+            video(3, "Match highlights", 80),
+            video(4, "Great save by the keeper", 30),
+        ], "commentary": [
+            {"text": "Offside, Real Madrid. Carlos Espi is caught offside.", "time": {"displayValue": "87'"}},
+            {"text": "GOAL OVERTURNED BY VAR: Carlos Espi (Real Madrid) scores but the goal is ruled out after a VAR review.", "time": {"displayValue": "87'"}},
+        ]})
+
+    with patch("routes.var_clips.requests.get", side_effect=fake_get):
+        foul = client.get("/var/discover?league=PD&from=2026-03-01&to=2026-03-01&kind=foul")
+        everything = client.get("/var/discover?league=PD&from=2026-03-01&to=2026-03-01&kind=all")
+    assert foul.status_code == 200
+    assert [(c["id"], c["kind"]) for c in foul.json["clips"]] == [("2", "foul")]
+    assert foul.json["reviews"] == []
+    assert [(c["id"], c["kind"]) for c in everything.json["clips"]] == [("2", "foul"), ("1", "offside"), ("4", "other")]
+    assert [(r["minute"], r["clip"]["id"]) for r in everything.json["reviews"]] == [("87'", "1")]
 
 
 def test_discover_finds_var_offside_reviews_from_commentary_and_attaches_a_named_clip(client):

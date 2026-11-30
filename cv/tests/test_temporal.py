@@ -1,7 +1,10 @@
 """Synthetic checks for v2 logic: calibration propagation, smoothing, pass events, team head-count caps."""
 
+import math
+
 import cv2
 import numpy as np
+import pytest
 
 from test_geometry import camera, render
 from var_cv import pitch, teams, temporal, track
@@ -91,6 +94,61 @@ def test_pass_detected_at_release_frame():
 def test_no_pass_when_player_keeps_the_ball():
     frames = _pass_frames([(30.3, 30.0)] * 15)
     assert temporal.detect_passes(frames) == []
+
+
+ANCHOR = 31.5  # ball here is exactly POSSESSION_M from the passer at 30.0
+
+
+def _touch(t, ball_x, airborne=False):
+    """Players stay put. A referee stands on the held ball; the receiver is 20 m further on."""
+    ball = {"x": ball_x, "y": 30.0, "confidence": 0.8}
+    if airborne:
+        ball["airborne"] = True
+    return {"t": t, "shot": 0, "calibration": {"ok": True, "source": "detected"}, "ball": ball,
+            "players": [{"track_id": 1, "role": "player", "team": "A", "x": ANCHOR - temporal.POSSESSION_M, "y": 30.0},
+                        {"track_id": 9, "role": "referee", "team": "A", "x": ANCHOR, "y": 30.0},
+                        {"track_id": 2, "role": "player", "team": "A", "x": ANCHOR + 20.0, "y": 30.0}]}
+
+
+def _release(arrive, ball_at_hold, airborne=False, speed=1.0):
+    frames = [_touch(0.0, ball_at_hold), _touch(0.25, ball_at_hold),
+              _touch(arrive, ANCHOR + 20.0, airborne)]
+    return temporal.detect_passes(frames, speeds={0: speed})
+
+
+def test_possession_includes_1_5m_and_a_four_second_flight_reaches_the_receiver():
+    # The referee is on the ball. Possession is the outfield player exactly 1.5 m away, and the
+    # receiver 20 m and 4.0 s later is the pass. One sample past either gate is not a pass.
+    done = _release(4.25, ANCHOR)
+    assert len(done) == 1
+    assert done[0]["t"] == 0.25 and done[0]["passer_track_id"] == 1 and done[0]["receiver_track_id"] == 2
+    assert done[0]["ball_speed_mps"] == 5.0
+    # Nudging 1.5 onto 30 collapses back to 1.5, so the ball itself steps past 31.5.
+    assert _release(4.25, math.nextafter(ANCHOR, math.inf)) == []
+    assert _release(4.5, ANCHOR) == []
+    assert _release(4.25, ANCHOR, airborne=True) == []
+
+
+def test_half_speed_replay_measures_the_flight_in_real_time():
+    # 8.0 s of half-speed tape is a 4.0 s pass at 5 m/s. The same pictures at full speed are an 8 s roll.
+    done = _release(8.25, ANCHOR, speed=0.5)
+    assert len(done) == 1 and done[0]["receiver_track_id"] == 2 and done[0]["ball_speed_mps"] == 5.0
+    assert _release(8.25, ANCHOR, speed=1.0) == []
+
+
+def test_ball_track_drops_an_isolated_jump_past_40_mps_and_keeps_a_real_fast_ball():
+    def kept(samples, speed=1.0):
+        frames = [{"t": t, "shot": 0, "calibration": {"ok": True}, "ball": {"x": x, "y": 0.0}, "players": []}
+                  for t, x in samples]
+        return [p[1][0] for p in temporal._ball_track(frames, speed)]
+
+    assert kept([(0.0, 0.0), (0.25, 10.0)]) == pytest.approx([0.0, 10.0])
+    assert kept([(0.0, 0.0), (0.25, math.nextafter(10.0, math.inf))]) == []
+    # Half-speed: 5 m of tape in 0.25 s is 40 m/s real. Forgetting to restore real time would keep a faster blip.
+    assert kept([(0.0, 0.0), (0.25, 5.0)], 0.5) == pytest.approx([0.0, 5.0])
+    assert kept([(0.0, 0.0), (0.25, math.nextafter(5.0, math.inf))], 0.5) == []
+    # Fast to one side only: the sample stays, and the glitch at the end does not.
+    assert kept([(0.0, 0.0), (1.0, 10.0), (1.25, 20.1)]) == pytest.approx([0.0, 10.0])
 
 
 def test_team_cap_and_duplicates():
