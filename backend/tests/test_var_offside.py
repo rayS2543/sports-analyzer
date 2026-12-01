@@ -161,6 +161,21 @@ def test_bad_calibration_widens_uncertainty():
     assert result["uncertainty_m"] > 3.0
 
 
+def test_a_margin_equal_to_the_uncertainty_is_not_a_call():
+    # error 0.8 m and two 0.3 m body margins: uncertainty is exactly 1.0 m, and 81 - 80 is exactly 1.0 m.
+    # Equal is not a clear offside, and a player exactly one uncertainty behind is not a clear onside.
+    def call(x):
+        return assess(frame(x, error=0.8, ball_x=40.0), 7, "A", "right")
+
+    level = call(81.0)
+    assert level["verdict"] == "inconclusive"
+    assert level["margin_m"] == 1.0 and level["uncertainty_m"] == 1.0
+    assert call(math.nextafter(81.0, 100.0))["verdict"] == "offside"
+    behind = call(79.0)
+    assert behind["verdict"] == "inconclusive" and behind["margin_m"] == -1.0
+    assert call(math.nextafter(79.0, 0.0))["verdict"] == "onside"
+
+
 def test_direction_left_mirrors_right():
     mirrored = frame(105 - 83.0, second_x=105 - 80.0, ball_x=105 - 60.0)
     for p in mirrored["players"]:

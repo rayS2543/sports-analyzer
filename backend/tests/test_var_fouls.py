@@ -1,4 +1,5 @@
 import json
+import math
 from unittest.mock import Mock, patch
 
 import pytest
@@ -104,6 +105,16 @@ def test_dogso(name, ind_over, fac_over, verdict, downgrade):
     assert g.get("downgraded_to") == downgrade
 
 
+def test_nine_tenths_of_the_corridor_is_a_full_view():
+    """A textbook chance is a red only when 90% of the corridor is on camera. Just under that, an unseen defender is still possible."""
+    seen = factors(defenders_between=I(0, outfield=0, goalkeepers=0, corridor_in_view=0.9))
+    assert var_fouls.dogso(sfp_ind(), seen)["verdict"] == "red"
+    shy = factors(defenders_between=I(0, outfield=0, goalkeepers=0, corridor_in_view=math.nextafter(0.9, 0.0)))
+    g = var_fouls.dogso(sfp_ind(), shy)
+    assert g["verdict"] == "inconclusive"
+    assert any("off-camera" in r for r in g["reasons"])
+
+
 @pytest.mark.parametrize("verdicts,downgraded,expected", [
     (["not_red", "not_red", "not_red"], False, "none"),
     (["red", "inconclusive", "not_red"], False, "red"),
@@ -175,6 +186,19 @@ def test_unmeasured_evidence_is_never_guessed_into_a_lean():
     out = var_fouls.assess_incident({"indicators": {}, "dogso": {}})
     assert out["lean"]["reading"] == "no_lean" and out["lean"]["probability"] is None
     assert all(g["lean"]["reading"] == "no_lean" for g in out["grounds"])
+
+
+def test_a_lean_needs_a_tenth_away_from_even():
+    """P(red) of 0.60 is a lean to red and 0.40 is a lean away. The next float toward 50% is no lean."""
+    red = lambda s: s["a"]
+
+    def reading(p):
+        return var_fouls._lean({"a": p}, red, "one reading", [])["reading"]
+
+    assert reading(0.60) == "red"
+    assert reading(math.nextafter(0.60, 0.0)) == "no_lean"
+    assert reading(0.40) == "not_red"
+    assert reading(math.nextafter(0.40, 1.0)) == "no_lean"
 
 
 # ---------- routes ----------
