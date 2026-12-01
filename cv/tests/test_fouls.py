@@ -353,3 +353,93 @@ def test_a_replay_with_unknown_playback_speed_has_no_metric_speed():
     analysis = {"shots": [{"id": 0}, {"id": 1, "speed_unobserved": True}]}
     assert not fouls._speed_unobserved(analysis, 0) and fouls._speed_unobserved(analysis, 1)
     assert not fouls._speed_unobserved({}, 0)
+
+
+def test_play_toward_goal_includes_60_degrees_and_1_metre_per_second(broadcast):
+    _, G = broadcast
+    challenger = player(5, "B", 80, 34, None)
+
+    def direction(vel):
+        victim = player(9, "A", 82, 34, None)
+        f = frame(1.0, [challenger, victim], ball={"x": 83, "y": 34, "confidence": 0.8, "airborne": False})
+        return fouls.dogso_factors(f, G, (W, H), challenger, victim, (105.0, "keeper", 0.9), vel)[0]["direction_of_play"]["value"]
+
+    assert direction((1.0, 0.0)) == "towards_goal"
+    assert direction((math.nextafter(1.0, 0.0), 0.0)) == "across"
+
+    # Goal is due +x from the victim. 60 degrees is cos 0.5, judged with the same dot product the call uses.
+    vx = 2.0
+    goal = np.array([105.0 - 82.0, 0.0])
+
+    def cos(vy):
+        vv = np.array([vx, vy])
+        speed = float(np.linalg.norm(vv))
+        return float(vv @ goal / (speed * np.linalg.norm(goal)))
+
+    vy = math.sqrt(3.0) * vx
+    while cos(math.nextafter(vy, math.inf)) >= 0.5:
+        vy = math.nextafter(vy, math.inf)
+    assert direction((vx, vy)) == "towards_goal"
+    assert direction((vx, math.nextafter(vy, math.inf))) == "across"
+
+
+def test_a_ball_sighting_counts_for_exactly_0_3_seconds():
+    def shot(t, ground=True, shot_id=0):
+        ball = {"image": [0.0, 0.0]}
+        if ground:
+            ball.update(x=3.0, y=4.0)
+        return {"frames": [{"shot": shot_id, "t": t, "ball": ball, "calibration": {"ok": True}}]}
+
+    # Contact at t=0 so the 0.3 s cutoff is the timestamp itself, not a sum that rounds back.
+    near = shot(0.3)
+    far = shot(math.nextafter(0.3, 1.0))
+    assert fouls._ball_ground_dist(near, 0, 0.0, (0.0, 0.0))[0] == 5.0
+    assert fouls._ball_ground_dist(far, 0, 0.0, (0.0, 0.0)) is None
+    assert fouls._ball_image_dist(near, 0, 0.0, [0, 0, 20, 40]) == pytest.approx(math.hypot(10, 40) / 40)
+    assert fouls._ball_image_dist(far, 0, 0.0, [0, 0, 20, 40]) is None
+    assert fouls._ball_ground_dist(shot(0.0, ground=False), 0, 0.0, (0.0, 0.0)) is None
+    assert fouls._ball_ground_dist(shot(0.0, shot_id=1), 0, 0.0, (0.0, 0.0)) is None
+
+
+def test_a_track_box_is_held_for_exactly_0_12_s_and_a_half_second_gap_still_interpolates():
+    track = [(1.0, {"bbox": [0, 0, 10, 10]}, None)]
+
+    def edge(sign):
+        # Largest step whose distance from the sample is still <= 0.12 s. 1.0 + 0.12 is slightly over.
+        q = 1.0 + sign * 0.12
+        while abs(q - 1.0) > 0.12:
+            q = math.nextafter(q, 1.0)
+        return q
+
+    for q, beyond in ((edge(1), 2.0), (edge(-1), 0.0)):
+        assert fouls._interp(track, q, "bbox") == [0, 0, 10, 10]
+        assert fouls._interp(track, math.nextafter(q, beyond), "bbox") is None
+
+    def bridged(gap):
+        # Start at 0 so a gap one float past 0.5 s is not rounded back onto 0.5.
+        samples = [(0.0, {"x": 0.0}, None), (gap, {"x": 10.0}, None)]
+        return fouls._interp(samples, gap / 2, "x")
+
+    assert bridged(0.5) == pytest.approx(5.0)
+    assert bridged(math.nextafter(0.5, 1.0)) is None
+
+
+def test_an_uncalibrated_lunge_starts_at_a_quarter_metre_and_needs_two_frames():
+    # 180 px body: 25 px is 0.25 m clear of the other player's ankles, 100 px is 1.00 m.
+    def judge(gaps):
+        recs = []
+        for i, dy in enumerate(gaps):
+            victim, chal = standing(400), standing(500)
+            y = 395 - dy
+            chal[fouls.K["lank"], 1] = y
+            chal[fouls.K["rank"], 1] = y
+            box = [0, 220, 40, 400]
+            recs.append({"t": 1.0 + 0.1 * i, "kps": [chal, victim], "boxes": [box, box], "G": None})
+        return fouls._airborne(recs, 0, 1, [], (W, H))
+
+    assert judge([25, 25])["value"] is True
+    assert judge([25])["value"] is False  # one frame is not a lunge
+    assert judge([24, 24])["value"] is False
+    assert judge([100, 100])["value"] is True  # exactly 1 m is still a believable ankle
+    gone = judge([101, 101])
+    assert gone["observable"] is False and gone["value"] is None
