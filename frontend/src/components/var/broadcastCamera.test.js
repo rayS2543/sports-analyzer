@@ -85,6 +85,18 @@ describe("cameraFromHomography", () => {
     expect(Math.abs(rec.fov - cam.fov)).toBeLessThan(0.5);
   });
 
+  it("rejects a camera on the grass and a field of view outside 1 to 120 degrees", () => {
+    const base = cameras["main camera, wide"];
+    expect(cameraFromHomography(synth({ ...base, position: [0, 0.5, 75] }).H, size, pitch)).toBeNull();
+    const low = cameraFromHomography(synth({ ...base, position: [0, 0.51, 75] }).H, size, pitch);
+    expect(low).not.toBeNull();
+    expect(low.position[1]).toBeGreaterThan(0.5);
+    expect(cameraFromHomography(synth({ ...base, fov: 1 }).H, size, pitch)).toBeNull();
+    expect(cameraFromHomography(synth({ ...base, fov: 1.01 }).H, size, pitch).fov).toBeCloseTo(1.01, 4);
+    expect(cameraFromHomography(synth({ ...base, fov: 119 }).H, size, pitch).fov).toBeCloseTo(119, 4);
+    expect(cameraFromHomography(synth({ ...base, fov: 120.01 }).H, size, pitch)).toBeNull();
+  });
+
   it("returns null for missing or degenerate input", () => {
     expect(cameraFromHomography(null, size, pitch)).toBeNull();
     expect(cameraFromHomography([[1, 0], [0, 1]], size, pitch)).toBeNull();

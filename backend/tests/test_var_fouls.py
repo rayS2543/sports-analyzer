@@ -1,4 +1,5 @@
 import json
+import math
 from unittest.mock import Mock, patch
 
 import pytest
@@ -280,6 +281,22 @@ def test_combine_does_not_rely_on_contradicting_angles():
     weak = var_fouls.combine([("a", angle(studs_showing=I(False, conf=0.34))), ("b", angle(studs_showing=I(True, conf=0.28)))])
     studs = next(i for g in weak["grounds"] for i in g["indicators"] if i["key"] == "studs_showing")
     assert "Other angles disagree (b: yes (28%))" in studs["detail"]
+
+
+def test_a_dissent_at_the_reliance_bar_voids_contact_and_a_weaker_one_does_not():
+    """60% is reliable, so a second camera that says no at exactly 0.60 erases the contact and the red.
+    The next float under 0.60 is not reliable: the clearer yes stands, and a speed is never a contradiction."""
+    red = sfp_ind(studs_showing=I(True), contact_above_ankle=I(True))
+
+    def sanction(dissent):
+        out = var_fouls.combine([("close-up", angle(**red)), ("live", angle(contact=I(False, conf=dissent)))])
+        contact = next(i for i in out["grounds"][0]["indicators"] if i["key"] == "contact")
+        return out["sanction"], contact["observable"]
+
+    assert sanction(var_fouls.RELY) == ("inconclusive", False)
+    assert sanction(math.nextafter(var_fouls.RELY, 0.0)) == ("red", True)
+    kept = var_fouls._pick([("live", I(5.0, conf=0.9)), ("replay", I(3.0, conf=0.95))])
+    assert kept["observable"] and kept["value"] == 3.0 and kept["angle"] == "replay"
 
 
 def test_combine_refuses_challengers_from_different_teams():
