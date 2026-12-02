@@ -31,6 +31,17 @@ describe("frameAt", () => {
     const a = analysis([frame(0.2, 0)]);
     expect(frameAt(a, 0.55).status).toBe("ok");
     expect(frameAt(a, 1.5)).toMatchObject({ status: "no-frame", frame: null, shot: { id: 0 } });
+    // 2 Hz: two intervals is exactly 1 s, plus the microsecond of slack the comparison keeps.
+    const exact = analysis([frame(0, 0)]);
+    exact.video.sampled_fps = 2;
+    const edge = 1 + 1e-6;
+    expect(frameAt(exact, edge)).toMatchObject({ status: "ok", frame: { t: 0 } });
+    expect(frameAt(exact, edge + 1e-4)).toMatchObject({ status: "no-frame", frame: null, shot: { id: 0 } });
+    // No sample rate: four samples a second, so the hold is exactly half a second.
+    const bare = { shots, frames: [frame(0, 0)] };
+    const held = 0.5 + 1e-6;
+    expect(frameAt(bare, held).status).toBe("ok");
+    expect(frameAt(bare, held + 1e-4).status).toBe("no-frame");
   });
 
   it("gives window edges to the edge shots when shots start on real video frames", () => {
@@ -70,6 +81,11 @@ describe("analysis window", () => {
     expect(parseWindow("17", "12")).toBeNull();
     expect(parseWindow("0", "11")).toBeNull();
     expect(parseWindow(null, "5")).toBeNull();
+    // The cap is 10 s. Exactly 10, and 1 ns of slack, still open; the next nanosecond does not.
+    const cap = 10 + 1e-9;
+    expect(parseWindow(0, 10)).toEqual({ start: 0, end: 10 });
+    expect(parseWindow(0, cap)).toEqual({ start: 0, end: 10 });
+    expect(parseWindow(0, cap + 1e-9)).toBeNull();
   });
 });
 

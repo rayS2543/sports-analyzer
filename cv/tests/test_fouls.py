@@ -353,3 +353,70 @@ def test_a_replay_with_unknown_playback_speed_has_no_metric_speed():
     analysis = {"shots": [{"id": 0}, {"id": 1, "speed_unobserved": True}]}
     assert not fouls._speed_unobserved(analysis, 0) and fouls._speed_unobserved(analysis, 1)
     assert not fouls._speed_unobserved({}, 0)
+
+
+def _only(k, names):
+    k = k.copy()
+    k[:, 2] = 0.1
+    for name in names:
+        k[fouls.K[name], 2] = 0.9
+    return k
+
+
+def test_contact_includes_six_percent_of_body_height_and_the_onset_is_that_frame():
+    """Touch is 6% of the struck body (~11 cm). That frame is the contact; the next float is not,
+    so the review must not slide forward onto the tangle after impact."""
+    box = [0, 220, 1, 400]
+    victim = _only(standing(500), ("rkne", "rank"))
+
+    def distance(gap):
+        chal = _only(standing(560), ("rank",))
+        chal[fouls.K["rank"], :2] = (512.0 + gap, 370.0)
+        return fouls.nearest_contact(chal, victim, fouls.body_height_px(victim, box))
+
+    gap = fouls.TOUCH * (box[3] - box[1])
+    assert distance(gap)["d"] <= fouls.TOUCH and distance(gap)["part"] == "shin"
+    for _ in range(64):
+        nxt = math.nextafter(gap, math.inf)
+        if distance(nxt)["d"] > fouls.TOUCH:
+            break
+        gap = nxt
+    else:
+        raise AssertionError("the touch distance never ended")
+    past = math.nextafter(gap, math.inf)
+    assert distance(gap)["striker"] == "rank" and distance(gap)["d"] <= fouls.TOUCH
+    assert distance(past)["d"] > fouls.TOUCH
+
+    def frame(t, gap):
+        chal = _only(standing(560), ("rank",))
+        chal[fouls.K["rank"], :2] = (512.0 + gap, 370.0)
+        return {"t": t, "kps": [chal, victim], "boxes": [box, box]}
+
+    tangle = _only(standing(505), ("rank", "rkne", "lkne", "lank"))
+    later = {"t": 1.1, "kps": [tangle, victim], "boxes": [box, box]}
+    assert fouls._onset([frame(1.0, gap), later])[0]["t"] == 1.0
+    assert fouls._onset([frame(1.0, past), later])[0]["t"] == 1.1
+
+
+def test_a_camera_under_one_metre_is_not_used_for_height():
+    """Ankle height for a lunge comes from this camera. 0.99 m is a failed recovery; 1.01 m is kept."""
+    def recover(height):
+        P = look_at_camera([52.5, 98.0, -height], [52.5, 34.0, 0.0])
+        return fouls.camera_from_homography(P[:, [0, 1, 3]], W, H)
+
+    assert recover(0.99) is None
+    kept = recover(1.01)
+    assert kept is not None and abs(kept["C"][2]) == pytest.approx(1.01)
+    assert kept["up"] == pytest.approx(-1.0)  # pitch +z is into the grass, so a camera above it has up = -1
+
+
+def test_localisation_quality_is_zero_once_the_error_reaches_20_cm():
+    """Confidence falls to 0 at LOC_SCALE_M. On a 180 px body that is the disagreement just past 20 px,
+    and a disagreement of 1.5 px is no better than the floor."""
+    body = 180.0
+    at_20 = fouls.loc_quality(body, 20.0)[0]
+    assert 0 < at_20 < 1e-12
+    assert fouls.loc_quality(body, math.nextafter(20.0, math.inf))[0] == 0.0
+    floored = fouls.loc_quality(body, 0.0)
+    assert floored == fouls.loc_quality(body, fouls.LOC_FLOOR_PX)
+    assert fouls.loc_quality(body, math.nextafter(fouls.LOC_FLOOR_PX, 10.0))[1] > floored[1]

@@ -140,6 +140,22 @@ def test_feet_failure_says_when_the_replay_shows_people_the_live_shot_does_not_t
     assert "30 of 40" in most and "wrong identities" in most and "not tracked" not in most
 
 
+def test_half_the_feet_still_check_the_camera():
+    """Under half the replay feet matched, the residual is not evidence against the camera.
+    Exactly half is still a check, and the explanation names the identities."""
+    def explain(matched, total):
+        return crossview.feet_failure(9.0, 4.0, total, matched, 3, 6, 8.0)
+
+    half = explain(10, 20)
+    assert "wrong identities" in half and "not tracked in the live shot" not in half
+    short = explain(9, 20)
+    assert "not tracked in the live shot" in short and "wrong identities" not in short
+    assert "not tracked in the live shot" in explain(2, 5)  # 2 < 2.5
+    assert "wrong identities" in explain(3, 5)
+    bare = crossview.feet_failure(4.0, None, 10, 4, 1, 4, 2.0)
+    assert "not tracked in the live shot" in bare and "sigma off" not in bare
+
+
 def goal_scene(end="a", live_at_end=None, seed=0):
     """Replay of a corner at one goal: the goal line, 6-yard box and penalty area are painted in view (two line
     families), six people move around the box. Returns frames, true cameras, live tracks, people positions."""
