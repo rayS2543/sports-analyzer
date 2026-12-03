@@ -114,6 +114,30 @@ def test_dissolve_is_excluded_from_both_shots():
     assert s0 == 0 and e0 < 75 and s1 > 85 and e1 == 159  # the blend frames belong to no shot
 
 
+def _shots_with(monkeypatch, distances, n, fps=10):
+    """Histogram distance is injected, so the cut rules are checked without a picture."""
+    monkeypatch.setattr(shots, "_dist", lambda a, b: distances.get((a, b), 0.0))
+    return shots.find_shots(list(range(n)), fps)
+
+
+def test_a_cut_or_a_dissolve_starts_only_past_the_measured_distance(monkeypatch):
+    # 10 fps: the dissolve compares frames 0.25 s (2 frames) apart. A distance of exactly the
+    # threshold is still one shot; the next float is a new shot, or frames that belong to neither.
+    whole = [(0, 39)]
+    assert _shots_with(monkeypatch, {(19, 20): 0.35}, 40) == whole
+    assert _shots_with(monkeypatch, {(19, 20): np.nextafter(0.35, 1.0)}, 40) == [(0, 19), (20, 39)]
+    assert _shots_with(monkeypatch, {(18, 20): 0.25}, 40) == whole
+    assert _shots_with(monkeypatch, {(18, 20): np.nextafter(0.25, 1.0)}, 40) == [(0, 17), (21, 39)]
+    assert shots.find_shots([], 10) == []
+
+
+def test_a_fragment_shorter_than_three_tenths_of_a_second_is_not_a_shot(monkeypatch):
+    # 3 frames at 10 fps is exactly 0.3 s and is kept; 2 frames is dropped, so a flash is not tracked.
+    kept = _shots_with(monkeypatch, {(2, 3): np.nextafter(0.35, 1.0)}, 30)
+    dropped = _shots_with(monkeypatch, {(1, 2): np.nextafter(0.35, 1.0)}, 30)
+    assert kept[0] == (0, 2) and dropped[0] == (2, 29)
+
+
 def test_tracking_follows_players_through_a_pan():
     boxes0 = np.array([[100, 100, 120, 150], [300, 100, 320, 150]], float)
     pan = np.array([80.0, 0.0])  # camera pans: everything moves 80 px, far beyond IoU overlap
@@ -157,6 +181,34 @@ def test_a_track_never_continues_onto_the_other_kit_or_a_much_smaller_box():
     assert ids[0][0] != ids[1][0]
     ids = _track([(box, ["A"]), (box, ["A"]), (box, [None])])  # unlabelled blur does not break a track
     assert ids[0][0] == ids[2][0]
+
+
+def test_a_track_holds_through_the_gate_the_scale_cap_and_eight_missed_samples():
+    # Continuing an id past any of these puts the next player on the previous one's track.
+    warp = lambda p: p
+
+    def box(x, h=100.0, foot_y=300.0):
+        return [x - 15, foot_y - h, x + 15, foot_y]
+
+    def ids_of(*frames):
+        return track.assign_ids([(np.array(b, float).reshape(-1, 4), warp) for b in frames])
+
+    held = ids_of([box(100.0)], [box(190.0)])  # 90 px = 0.9 of the box height
+    assert held[0][0] == held[1][0]
+    broken = ids_of([box(100.0)], [box(np.nextafter(190.0, 999.0))])
+    assert broken[0][0] != broken[1][0]
+
+    same_person = ids_of([box(100.0, 100.0)], [box(100.0, 180.0)])  # height ratio exactly 1.8
+    assert same_person[0][0] == same_person[1][0]
+    other_box = ids_of([box(100.0, 100.0)], [box(100.0, np.nextafter(180.0, 999.0))])
+    assert other_box[0][0] != other_box[1][0]
+
+    one = [box(100.0)]
+    empty = np.zeros((0, 4))
+    back_in_time = ids_of(one, *([empty] * 8), one)  # missed == 8 still coasting
+    assert back_in_time[0][0] == back_in_time[-1][0]
+    gone = ids_of(one, *([empty] * 9), one)  # the 9th missed sample ends the track
+    assert gone[0][0] != gone[-1][0]
 
 
 def test_plain_association_has_no_velocity_or_kit_gates():

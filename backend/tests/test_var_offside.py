@@ -185,6 +185,18 @@ def test_direction_not_inferable_is_inconclusive():
     assert result["verdict"] == "inconclusive" and result["attack_direction"] is None
 
 
+def test_defenders_exactly_five_metres_from_halfway_do_not_set_the_attack():
+    # The mean has to be past 5 m from halfway. Exactly 5 m is still "near halfway".
+    def at(mean):
+        f = frame(40.0, keeper=False, ball_x=30.0)
+        f["players"] = [p for p in f["players"] if p["team"] != "B"] + [player(3, "B", mean), player(4, "B", mean)]
+        return assess(f, 7, "A")
+
+    assert at(57.5)["attack_direction"] is None and at(47.5)["attack_direction"] is None
+    assert at(math.nextafter(57.5, 100.0))["attack_direction"] == "right"
+    assert at(math.nextafter(47.5, 0.0))["attack_direction"] == "left"
+
+
 # --- the ball's height -----------------------------------------------------------------------------
 
 def with_ball(f, **ball):
@@ -220,6 +232,19 @@ def test_ball_on_the_grass_adds_only_its_detection_error():
     assert result["uncertainty_m"] == round(math.sqrt(0.4 ** 2 + (2 * BODY_MARGIN_M) ** 2 + 0.3 ** 2), 2)
 
 
+def test_a_ball_at_thirty_centimetres_uses_the_fallback_ground_shift():
+    # At 0.3 m the measured ground shift is not trusted (2.5 m per metre of height instead).
+    # The attacker is 2 m ahead of the ball, so that fallback makes the call inconclusive.
+    def at(z):
+        f = with_ball(frame(83.0), airborne=True, z=z, height_uncertainty_m=1.0,
+                      ground_x=81.0, ground_y=30.0, position_uncertainty_m=0.0)
+        return assess(f, 7, "A", "right")
+
+    low, trusted = at(0.3), at(math.nextafter(0.3, 1.0))
+    assert low["verdict"] == "inconclusive" and low["uncertainty_m"] > 2.5
+    assert trusted["verdict"] == "offside" and trusted["uncertainty_m"] < 1
+
+
 # --- the moment the ball is played ----------------------------------------------------------------------
 
 FPS = 10
@@ -249,6 +274,30 @@ def test_kick_moment_is_found_from_the_ball_line_not_the_last_possession_sample(
     moment = kick_moment(pass_frames(), 1, 1.0, FPS)
     assert abs(moment["t"] - KICK) < 0.03 and moment["sigma_s"] <= 0.05
     assert moment["method"].startswith("ball line")
+
+
+def _kicking(ball_speed, passer_speed=0.0, fps=4):
+    """Passer starts at x=50. At t=1 the ball leaves his feet in a straight line; quarter-seconds stay exact."""
+    kick_x = 50.0 + passer_speed * 1.0
+    frames = []
+    for i in range(24):
+        t = i / fps
+        passer_x = 50.0 + passer_speed * t
+        ball_x = passer_x if t <= 1.0 else kick_x + ball_speed * (t - 1.0)
+        frames.append({"t": t, "shot": 0, "calibration": {"ok": True, "reprojection_error_m": 0.4},
+                       "ball": {"x": ball_x, "y": 30.0, "z": 0.0, "airborne": False, "height_model": "rolling"},
+                       "players": [{"track_id": 1, "team": "A", "role": "player", "x": passer_x, "y": 30.0, "vx": passer_speed}]})
+    return frames
+
+
+def test_a_kick_of_exactly_five_metres_a_second_is_a_kick():
+    # Slower than 5 m/s stays the detector's sample. So does a ball under 3 m/s faster than the passer.
+    assert kick_moment(_kicking(5.0), 1, 1.0, 4)["method"].startswith("ball line")
+    slow = kick_moment(_kicking(4.99), 1, 1.0, 4)
+    assert slow["method"].startswith("last sample") and slow["t"] == 1.0
+    assert kick_moment(_kicking(8.0, passer_speed=5.0), 1, 1.0, 4)["method"].startswith("ball line")
+    carried = kick_moment(_kicking(8.0, passer_speed=5.001), 1, 1.0, 4)
+    assert carried["method"].startswith("last sample") and carried["t"] == 1.0
 
 
 def test_kick_moment_falls_back_to_the_gap_when_the_ball_is_not_usable():
@@ -329,6 +378,14 @@ def test_offside_needs_the_picture_to_reach_past_the_second_last_opponent():
     cut_result = assess(cut, 7, "A", "right", view=(1280, 720))
     assert cut_result["verdict"] == "inconclusive" and cut_result["view_room_m"] == pytest.approx(2.0)
     assert any("outside the view" in r for r in cut_result["reasons"])
+
+
+def test_five_metres_of_picture_past_the_second_last_still_allows_offside():
+    # The picture is walked in 0.5 m steps. Exactly 5 m is enough; 4.5 m is not.
+    held = assess(looking_right(frame(83.0, keeper=False), 85.0), 7, "A", "right", view=(1280, 720))
+    short = assess(looking_right(frame(83.0, keeper=False), 84.5), 7, "A", "right", view=(1280, 720))
+    assert held["view_room_m"] == 5.0 and held["verdict"] == "offside"
+    assert short["view_room_m"] == 4.5 and short["verdict"] == "inconclusive"
 
 
 def test_cut_off_view_does_not_block_an_onside_call():
