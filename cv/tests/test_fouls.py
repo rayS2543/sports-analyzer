@@ -265,6 +265,44 @@ def test_dogso_factors_count_defenders_in_corridor(broadcast):
     assert out["attackers"]["value"] == 1
 
 
+def test_penalty_area_confidence_drops_within_one_metre_of_the_line(broadcast):
+    # Inside the box by 1 m or less is reported inside, but at confidence 0.45, under the reliance bar.
+    # One centimetre further in is 0.81. The line itself (16.5 m) still belongs to the area.
+    _, G = broadcast
+    goal = (105.0, "keeper", 0.9)
+
+    def area(x):
+        victim = player(9, "A", x, 34, None)
+        challenger = player(5, "B", x - 1, 34, None)
+        f = frame(1.0, [challenger, victim], ball={"x": x, "y": 34, "confidence": 0.9, "airborne": False})
+        out, _ = fouls.dogso_factors(f, G, (W, H), challenger, victim, goal, (4.0, 0.0))
+        return out["in_penalty_area"]
+
+    on_the_metre = area(89.5)  # 15.5 m from the goal line: exactly 1 m inside the 16.5 m box
+    assert on_the_metre["value"] is True and on_the_metre["confidence"] == 0.45
+    clear = area(89.51)  # 1.01 m inside the line
+    assert clear["value"] is True and clear["confidence"] == 0.81
+    on_the_line = area(105.0 - 16.5)
+    outside = area(math.nextafter(105.0 - 16.5, 0.0))
+    assert on_the_line["value"] is True and outside["value"] is False
+
+
+def test_a_defender_on_the_widened_post_still_stands_in_the_corridor(broadcast):
+    _, G = broadcast
+    post = fouls.PITCH_W / 2 + fouls.GOAL_HALF_W + 3.0
+
+    def between(y):
+        challenger = player(5, "B", 80, 34, None)
+        victim = player(9, "A", 82, 34, None)
+        defender = player(6, "B", 105.0, y, None)
+        f = frame(1.0, [challenger, victim, defender], ball={"x": 83, "y": 34, "confidence": 0.9, "airborne": False})
+        out, _ = fouls.dogso_factors(f, G, (W, H), challenger, victim, (105.0, "keeper", 0.9), (4.0, 0.0))
+        return out["defenders_between"]["value"]
+
+    assert between(post) == 1
+    assert between(math.nextafter(post, 99.0)) == 0
+
+
 def test_dogso_not_observable_without_calibration():
     out, _ = fouls.dogso_factors(None, None, (W, H), None, None, (None, "", 0), None)
     assert all(not v["observable"] and v["value"] is None and v["confidence"] == 0 for v in out.values())
@@ -304,6 +342,30 @@ def test_swing_is_a_limb_moving_relative_to_its_own_hips():
     assert fouls._swing(posed, 1.1, 0, "rank") == pytest.approx(math.hypot(60, 15) / 0.1 / 180, rel=0.05)
     assert fouls._swing(posed, 1.1, 1, "rank") == pytest.approx(0, abs=1e-6)  # a pan alone is not a swing
     assert fouls._swing(posed[:1], 1.1, 0, "rank") is None  # one frame: no speed
+
+
+def test_the_swinging_limb_takes_the_challenge_only_past_both_gates():
+    # Quarter-seconds on a 180 px body: 67.5 px is 1.5 body-heights/s and takes the challenge,
+    # 63 px is 1.4 and does not. 135 px is exactly 3x a 45 px limb and does not; 139.5 px is 3.1x and does.
+    still_a, still_b = standing(500), standing(560)
+
+    def moved(base, name, dx):
+        k = base.copy()
+        k[fouls.K[name], 0] += dx
+        return k
+
+    def who(a_dx, b_dx):
+        posed = _posed([(1.0, still_a, still_b), (1.25, moved(still_a, "lkne", a_dx), moved(still_b, "rank", b_dx))])
+        return fouls._initiator(posed, 1.25, 0, {"striker": "lkne"}, {"striker": "rank"})
+
+    j, _, sw = who(0, 67.5)
+    assert j == 1 and sw[1] == 1.5
+    j, _, sw = who(0, 63)
+    assert j == 0 and sw[1] == 1.4
+    j, _, sw = who(45, 135)
+    assert j == 0 and sw[0] == 1.0 and sw[1] == 3.0
+    j, _, sw = who(45, 139.5)
+    assert j == 1 and sw[1] == 3.1
 
 
 def test_the_limb_that_swings_is_the_challenger_not_the_one_in_the_way():
