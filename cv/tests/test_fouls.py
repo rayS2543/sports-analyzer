@@ -116,6 +116,29 @@ def test_foot_strike_inside_a_continuous_arm_contact_is_its_own_episode():
     assert [(r["t"], c["striker"]) for r, _, c in eps] == [(1.0, "lwri"), (1.3, "rank")]
 
 
+def test_contact_episodes_split_only_past_0_3s_and_three_kicks_hide_an_arm():
+    def foot(t):
+        victim, chal = standing(500), standing(560)
+        chal[fouls.K["rank"], :2] = (514, 370)  # foot into the shin
+        return {"t": t, "kps": [chal, victim], "boxes": [[0, 220, 1, 400], [0, 220, 1, 400]]}
+
+    def arm(t):
+        victim, chal = standing(500), standing(560)
+        chal[fouls.K["lwri"], :2] = (521, 280)  # hand on the arm, feet clear
+        return {"t": t, "kps": [chal, victim], "boxes": [[0, 220, 1, 400], [0, 220, 1, 400]]}
+
+    def episodes(posed):
+        return [(r["t"], c["striker"]) for r, _, c in fouls._onsets(posed)]
+
+    assert episodes([foot(0.0), foot(0.3)]) == [(0.0, "rank")]
+    split = math.nextafter(0.3, 1.0)
+    assert episodes([foot(0.0), foot(split)]) == [(0.0, "rank"), (split, "rank")]
+    # The first three leg episodes fill the budget; a fourth kick, and an earlier arm, are dropped.
+    assert episodes([foot(0.4 * i) for i in range(4)]) == [(0.0, "rank"), (0.4, "rank"), (0.8, "rank")]
+    assert episodes([arm(0.0), foot(0.4), foot(0.8), foot(1.2)]) == [(0.4, "rank"), (0.8, "rank"), (1.2, "rank")]
+    assert episodes([arm(0.0), foot(0.4), foot(0.8)]) == [(0.0, "lwri"), (0.4, "rank"), (0.8, "rank")]
+
+
 def test_elbow_over_the_head_in_the_image_needs_depth():
     victim = standing(500)
     chal = standing(560)
@@ -129,6 +152,46 @@ def test_elbow_over_the_head_in_the_image_needs_depth():
     assert far["value"] is False and "depth illusion" in far["detail"]
 
 
+def test_a_hand_reaches_the_head_out_to_the_skull_radius_and_only_a_square_hit_can_be_relied_on():
+    # The head keypoint sits 6% of body height inside the skull. A strike within another TOUCH
+    # (6%) still reaches the head. Confidence stays high enough to rely on (the 0.6 bar) only
+    # inside the inner half of that band; out to NEAR the reading is unresolved.
+    victim = standing(500)
+    centre = np.mean([victim[fouls.K[n], :2] for n in ("nose", "leye", "reye", "lear", "rear")], axis=0)
+    ball = {"observable": False, "value": None}
+    vh = fouls.body_height_px(victim, [480, 220, 520, 400])
+
+    def strike(px):
+        chal = standing(560)
+        chal[fouls.K["relb"], :2] = centre + (px, 0.0)
+        posed = [{"t": 1.0, "kps": [chal, victim], "boxes": [[540, 220, 580, 400], [480, 220, 520, 400]]}]
+        return fouls._arm_strike(posed, 0, 1, ball, ground_m=0.5)
+
+    def largest(nominal, keep):
+        px = nominal
+        while not keep(strike(px)):
+            px = math.nextafter(px, 0.0)
+        nxt = math.nextafter(px, math.inf)
+        while keep(strike(nxt)):
+            px, nxt = nxt, math.nextafter(nxt, math.inf)
+        return px
+
+    reach = largest((0.06 + fouls.TOUCH) * vh, lambda s: s["value"] is True)
+    clear = largest((0.06 + fouls.TOUCH / 2) * vh, lambda s: s["confidence"] >= 0.6)
+    unresolved = largest((0.06 + fouls.NEAR) * vh, lambda s: s["confidence"] < 0.6)
+    assert reach == pytest.approx((0.06 + fouls.TOUCH) * vh, abs=1e-9)
+    assert clear == pytest.approx((0.06 + fouls.TOUCH / 2) * vh, abs=1e-9)
+    assert unresolved == pytest.approx((0.06 + fouls.NEAR) * vh, abs=1e-9)
+    assert strike(reach)["value"] is True and strike(math.nextafter(reach, math.inf))["value"] is False
+    square, glancing = strike(clear), strike(math.nextafter(clear, math.inf))
+    assert square["value"] is True and square["confidence"] == pytest.approx(0.81)
+    assert glancing["value"] is True and glancing["confidence"] == pytest.approx(0.54)
+    # Past NEAR a miss is reliable; one float closer is still the unresolved band, so not a "no".
+    assert strike(unresolved)["value"] is False and strike(unresolved)["confidence"] == pytest.approx(0.54)
+    beyond = strike(math.nextafter(unresolved, math.inf))
+    assert beyond["value"] is False and beyond["confidence"] == pytest.approx(0.81)
+
+
 def test_one_contact_found_through_two_tracks_is_reported_once():
     def inc(t, chal, victim, conf, part="right foot"):
         return {"t": t, "notes": [], "players": {"challenger": {"track_id": chal}, "victim": {"track_id": victim}},
@@ -136,6 +199,46 @@ def test_one_contact_found_through_two_tracks_is_reported_once():
     out = fouls.dedupe([inc(2.0, 7, 5, 0.48), inc(1.0, 1, 2, 0.7), inc(2.0, 2, 5, 0.47), inc(2.0, 2, 5, 0.5, "right hand")])
     assert [(i["t"], i["players"]["challenger"]["track_id"]) for i in out] == [(1.0, 1), (2.0, 7), (2.0, 2)]
     assert "via track 2" in out[1]["notes"][0]
+
+
+def test_one_contact_is_keyed_to_the_hundredth_of_a_second_and_the_body_part():
+    def inc(t, chal, victim, conf, part="right foot", body="shin"):
+        players = {"challenger": {"track_id": chal}}
+        if victim is not None:
+            players["victim"] = {"track_id": victim}
+        return {"t": t, "notes": [], "players": players,
+                "indicators": {"contact": {"confidence": conf, "striking_part": part, "body_part": body}}}
+
+    # 2.004 s rounds to the same frame as 2.00; 2.006 s is the next hundredth and a separate strike.
+    merged = fouls.dedupe([inc(2.0, 1, 9, 0.4), inc(2.004, 2, 9, 0.8), inc(2.006, 3, 9, 0.9)])
+    assert [(i["t"], i["players"]["challenger"]["track_id"]) for i in merged] == [(2.004, 2), (2.006, 3)]
+    assert "via track 1" in merged[0]["notes"][0]
+    tied = fouls.dedupe([inc(1.0, 1, 9, 0.5), inc(1.0, 2, 9, 0.5)])
+    assert len(tied) == 1 and tied[0]["players"]["challenger"]["track_id"] == 1
+    assert "via track 2" in tied[0]["notes"][0]
+    assert len(fouls.dedupe([inc(1.0, 1, 9, 0.8, part=None), inc(1.0, 2, 9, 0.9, part=None)])) == 2
+    assert len(fouls.dedupe([inc(1.0, 1, 9, 0.8, body="shin"), inc(1.0, 2, 9, 0.9, body="head")])) == 2
+    assert len(fouls.dedupe([inc(1.0, 1, None, 0.8), inc(1.0, 2, None, 0.9)])) == 2
+
+
+def test_an_airborne_ball_is_not_reliable_evidence_the_player_was_playing_it():
+    def sighting(t, airborne, ok=True, x=1.0):
+        return {"shot": 0, "t": t, "ball": {"x": x, "y": 0.0, "airborne": airborne}, "calibration": {"ok": ok}}
+
+    def dist(frames, xy=(0.0, 0.0)):
+        return fouls._ball_ground_dist({"frames": frames}, 0, 0.0, xy)
+
+    grass, air = dist([sighting(0.0, False)]), dist([sighting(0.0, True)])
+    assert grass == (1.0, pytest.approx(0.7)) and grass[1] >= 0.6
+    assert air[1] == pytest.approx(0.42) and air[1] < 0.6
+    assert dist([sighting(0.0, None)])[1] == pytest.approx(0.42)  # unknown height is treated as airborne
+    # The nearer sighting wins, so a ball in the air at the contact hides a later one on the grass.
+    assert dist([sighting(0.2, False), sighting(0.0, True)])[1] == pytest.approx(0.42)
+    assert dist([sighting(0.0, False, ok=False)]) is None
+    assert dist([sighting(0.0, False)], xy=None) is None
+    # A closer uncalibrated detection does not count; the calibrated one 0.2 s away does, below 0.6.
+    kept = dist([sighting(0.0, False, ok=False, x=9.0), sighting(0.2, False)])
+    assert kept[0] == 1.0 and kept[1] == pytest.approx(0.7 * (1 - 0.2 / 0.6)) and kept[1] < 0.6
 
 
 def test_one_body_posed_twice_is_the_same_person_even_if_the_legs_split():
