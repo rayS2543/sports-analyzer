@@ -1,8 +1,10 @@
 """ball3d on a synthetic broadcast camera: known intrinsics/pose, rendered ball boxes with pixel noise."""
 
 import copy
+import math
 
 import numpy as np
+import pytest
 
 from var_cv import ball3d
 
@@ -181,3 +183,42 @@ def test_hard_shot_is_fitted_with_air_drag(monkeypatch):
     monkeypatch.setattr(ball3d, "DRAG_K", 0.0)
     without = np.nanmax(np.linalg.norm(fitted() - true, axis=1)[2:])
     assert with_drag < 1.0 and with_drag < without, (with_drag, without)
+
+
+def test_a_one_second_gap_stays_one_roll_and_the_next_float_splits_it():
+    """Noise-free straight roll. 0.5 s to 1.5 s is exactly the longest hole one fit may cross."""
+    def segments(second_t):
+        times = [0.0, 0.1, 0.2, 0.3, 0.5, second_t, second_t + 0.1, second_t + 0.2, second_t + 0.3, second_t + 0.4]
+        traj = [(t, (40.0 + 8.0 * t, 20.0, 0.0)) for t in times]
+        an = make_analysis(traj, np.random.default_rng(0), noise=0.0, cal_m=0.0)
+        ball3d.apply(an)
+        return an["ball3d"]["shots"]["0"]["segments"]
+
+    one = segments(1.5)
+    assert len(one) == 1 and one[0]["model"] == "rolling"
+    assert one[0]["t0"] == pytest.approx(0.0) and one[0]["t1"] == pytest.approx(1.9)
+    two = segments(math.nextafter(1.5, math.inf))
+    assert [s["model"] for s in two] == ["rolling", "rolling"]
+    assert two[0]["t1"] == pytest.approx(0.5) and two[1]["t0"] == pytest.approx(1.5)
+
+
+def test_an_unfitted_ball_in_the_lowest_fifth_of_a_player_is_on_the_grass():
+    """Four sightings cannot be fitted. The bottom of the box on the 20% line is at the feet; one float higher is not."""
+    def balls(bottom):
+        traj = [(round(0.1 * i, 2), (40.0, 20.0, 0.0)) for i in range(4)]
+        an = make_analysis(traj, np.random.default_rng(0), noise=0.0, cal_m=0.0)
+        h, feet = 180.0, 400.0
+        for f in an["frames"]:
+            box = f["ball"]["bbox"]
+            cx = (box[0] + box[2]) / 2
+            f["ball"]["bbox"] = [cx - 4, bottom - 8, cx + 4, bottom]
+            f["players"] = [{"track_id": 1, "bbox": [cx - 30, feet - h, cx + 30, feet]}]
+        ball3d.apply(an)
+        return [f["ball"] for f in an["frames"]]
+
+    line = 400.0 - 0.2 * 180.0
+    on_feet = balls(line)
+    assert all(b["height_model"] == "at_feet" and b["z"] == 0.0 and b["airborne"] is False
+               and b["height_uncertainty_m"] == 0.35 for b in on_feet)
+    higher = balls(math.nextafter(line, -math.inf))
+    assert all(b["height_model"] == "unfitted" and b["z"] is None for b in higher)
