@@ -259,6 +259,93 @@ def test_kick_moment_falls_back_to_the_gap_when_the_ball_is_not_usable():
     assert moment["t"] == 1.0 and moment["sigma_s"] == pytest.approx(0.1) and moment["method"].startswith("last sample")
 
 
+def _kick_scene(ball_pts):
+    """One passer standing at (50, 30) and the given ball detections. ball_pts: (t, x, y, z, height_model)."""
+    balls = {t: (x, y, z, model) for t, x, y, z, model in ball_pts}
+    frames = []
+    for t in sorted(set(balls) | {0.8, 0.9, 1.0}):
+        ball = None
+        if t in balls:
+            x, y, z, model = balls[t]
+            ball = {"x": x, "y": y, "z": z, "height_model": model}
+        frames.append({"t": t, "calibration": {"ok": True}, "players": [{"track_id": 1, "x": 50.0, "y": 30.0}], "ball": ball})
+    return frames
+
+
+def _ball_line(speed=20.0, n=4, t0=1.1, z=0.0, y_of=None, x_of=None):
+    pts = []
+    for i in range(n):
+        t = round(t0 + 0.1 * i, 10)
+        y = 30.0 if y_of is None else y_of(i, t)
+        x = 50.0 + speed * (t - 1.0) if x_of is None else x_of(t)
+        pts.append((t, x, y, z, "rolling"))
+    return pts
+
+
+def test_kick_line_stops_at_the_fit_the_gap_and_the_passer():
+    """A straight 20 m/s kick is accepted on each limit and refused on the next value past it."""
+    kept = kick_moment(_kick_scene(_ball_line(y_of=lambda i, t: 30.0 + (1, -1, -1, 1)[i])), 1, 1.0, FPS)
+    assert kept["method"].startswith("ball line") and kept["t"] == pytest.approx(1.0)
+    bent = kick_moment(_kick_scene(_ball_line(y_of=lambda i, t: 30.0 + 1.01 * (1, -1, -1, 1)[i])), 1, 1.0, FPS)
+    assert bent["method"].startswith("last sample")  # residual of the four-point line is 1.0 m, then 1.01 m
+
+    step = 1.0 / FPS
+    t0 = 1.1
+    gap = 2.5 * step  # two detections this far apart still fix a kick; any further and the ball may have been touched again
+    on_time = t0 + gap
+    late = math.nextafter(on_time, math.inf)
+
+    def pair(t1):
+        return _ball_line(n=1) + [(t1, 50.0 + 20.0 * (t1 - 1.0), 30.0, 0.0, "rolling")]
+
+    assert kick_moment(_kick_scene(pair(on_time)), 1, 1.0, FPS)["method"].startswith("ball line")
+    assert kick_moment(_kick_scene(pair(late)), 1, 1.0, FPS)["method"].startswith("last sample")
+
+    beside = kick_moment(_kick_scene(_ball_line(n=3, y_of=lambda i, t: 31.5)), 1, 1.0, FPS)
+    assert beside["method"].startswith("ball line") and "1.5 m" in beside["method"]
+    assert kick_moment(_kick_scene(_ball_line(n=3, y_of=lambda i, t: 31.51)), 1, 1.0, FPS)["method"].startswith("last sample")
+
+    def aimed(t_pass):
+        return _ball_line(n=3, x_of=lambda t: 50.0 + 20.0 * (t - t_pass))
+
+    earliest = kick_moment(_kick_scene(aimed(1.0 - 1.5 * step)), 1, 1.0, FPS)  # 0.85 s: the oldest kick the 0.01 s search may report
+    assert earliest["method"].startswith("ball line") and earliest["t"] == pytest.approx(0.85)
+    assert kick_moment(_kick_scene(aimed(0.84)), 1, 1.0, FPS)["method"].startswith("last sample")
+
+
+def test_a_kick_at_one_metre_is_on_the_grass_and_an_outlier_is_ignored():
+    on_grass = kick_moment(_kick_scene(_ball_line(z=1.0)), 1, 1.0, FPS)
+    assert on_grass["ball"]["height_model"] == "at_kick" and on_grass["ball"]["z"] == 0.0
+    assert on_grass["ball"]["airborne"] is False and on_grass["ball"]["position_uncertainty_m"] == 0.5
+    above = kick_moment(_kick_scene(_ball_line(z=math.nextafter(1.0, math.inf))), 1, 1.0, FPS)
+    assert above["method"].startswith("ball line") and set(above["ball"]) == {"x", "y"}
+
+    clean = _ball_line()
+    wild = [(1.05, 90.0, 30.0, 0.0, "rolling"), *clean]
+    assert kick_moment(_kick_scene(wild), 1, 1.0, FPS)["method"].startswith("last sample")
+    ignored = [(1.05, 90.0, 30.0, 0.0, "outlier"), *clean]
+    found = kick_moment(_kick_scene(ignored), 1, 1.0, FPS)
+    assert found["method"].startswith("ball line") and found["t"] == pytest.approx(1.0)
+
+
+def test_kick_timing_uncertainty_is_floored_at_two_hundredths_and_capped_at_one_sample():
+    def moving(ball_speed, passer_speed):
+        frames = []
+        for t in (i / FPS for i in range(5, 21)):
+            ball = None
+            if t > 1.0:
+                ball = {"x": 50.0 + ball_speed * (t - 1.0), "y": 30.0, "z": 0.0, "height_model": "rolling"}
+            frames.append({"t": round(t, 10), "calibration": {"ok": True},
+                           "players": [{"track_id": 1, "x": 50.0 + passer_speed * (t - 1.0), "y": 30.0}], "ball": ball})
+        return kick_moment(frames, 1, 1.0, FPS)
+
+    standing_fast = moving(30.0, 0.0)  # 0.5 m / 30 m/s would be 0.017 s without the floor
+    assert standing_fast["method"].startswith("ball line") and standing_fast["sigma_s"] == 0.02
+    assert moving(20.0, 0.0)["sigma_s"] == pytest.approx(0.025)
+    capped = moving(8.0, 4.0)  # only 4 m/s faster than the passer: the raw uncertainty exceeds one sample
+    assert capped["method"].startswith("ball line") and capped["sigma_s"] == pytest.approx(0.1)
+
+
 def test_review_event_judges_the_kick_not_the_detector_sample():
     frames = pass_frames()
     sample = min(frames, key=lambda f: abs(f["t"] - EVENT["t"]))

@@ -129,6 +129,18 @@ def test_elbow_over_the_head_in_the_image_needs_depth():
     assert far["value"] is False and "depth illusion" in far["detail"]
 
 
+def test_players_exactly_two_metres_apart_can_still_be_touching():
+    victim = standing(500)
+    chal = standing(560)
+    chal[fouls.K["relb"], :2] = victim[fouls.K["nose"], :2]
+    posed = [{"t": 1.0, "kps": [chal, victim], "boxes": [[0, 220, 1, 400], [0, 220, 1, 400]]}]
+    ball = {"observable": False, "value": None}
+    on_limit = fouls._arm_strike(posed, 0, 1, ball, ground_m=2.0)
+    past = fouls._arm_strike(posed, 0, 1, ball, ground_m=math.nextafter(2.0, math.inf))
+    assert on_limit["value"] is True and "depth illusion" not in on_limit["detail"] and on_limit["confidence"] == 0.81
+    assert past["value"] is False and "depth illusion" in past["detail"] and past["confidence"] == 0.65
+
+
 def test_one_contact_found_through_two_tracks_is_reported_once():
     def inc(t, chal, victim, conf, part="right foot"):
         return {"t": t, "notes": [], "players": {"challenger": {"track_id": chal}, "victim": {"track_id": victim}},
@@ -159,6 +171,30 @@ def test_lunge_needs_two_frames_and_rejects_impossible_heights():
     assert one["value"] is False
     silly = fouls._airborne([jump(150), jump(160)], 0, 1, track, (1280, 720))  # ankles 1.5 m up: pose error
     assert not silly["observable"] and "implausible" in silly["detail"]
+
+
+def test_ankle_lift_of_one_metre_is_kept_and_a_quarter_metre_is_clear():
+    """Uncalibrated image lift: exactly 1 m is still a pose, the next float is discarded; exactly 0.25 m is off the grass."""
+    victim = standing(500)
+    track = [(1.0, {"x": None, "y": None}, None)]
+
+    def at(ankle_y):
+        k = standing(560)
+        k[fouls.K["lank"], 1] = k[fouls.K["rank"], 1] = ankle_y
+        frame = {"t": 1.0, "kps": [k, victim], "boxes": [[540, 220, 580, 400], [480, 220, 520, 400]], "G": None}
+        return fouls._airborne([frame, frame], 0, 1, track, (1280, 720))
+
+    # victim box is 180 px and the ankles in standing() sit at y=395; low = (395 - y) / 180 * stature
+    y_one = 395.0 - 1.0 * 180.0 / fouls.BODY_M
+    kept = at(y_one)
+    assert kept["observable"] and kept["value"] is True and kept["lift_m"] == 1.0
+    dropped = at(math.nextafter(y_one, -math.inf))
+    assert not dropped["observable"] and "implausible" in dropped["detail"]
+    y_clear = 395.0 - 0.25 * 180.0 / fouls.BODY_M
+    clear = at(y_clear)
+    assert clear["value"] is True and "2/2" in clear["detail"]
+    short = at(math.nextafter(y_clear, math.inf))
+    assert short["observable"] and short["value"] is False and "0/2" in short["detail"]
 
 
 def test_hidden_keypoints_are_not_used():
