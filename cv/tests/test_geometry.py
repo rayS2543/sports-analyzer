@@ -159,6 +159,35 @@ def test_a_track_never_continues_onto_the_other_kit_or_a_much_smaller_box():
     assert ids[0][0] == ids[2][0]
 
 
+def _ids(frames):
+    got = track.assign_ids([(np.array(b, float).reshape(-1, 4) if b else np.zeros((0, 4)), lambda p: p) for b in frames])
+    return [list(map(int, row)) for row in got]
+
+
+def test_a_missed_runner_keeps_eighty_percent_of_their_speed():
+    # Three missed samples at the fastest step the gate allows. Decay of 0.8 lands the runner
+    # outside the gate of where an undecayed speed would be, so that spot is a different person.
+    h, step = 100.0, 90.0
+    foot, vel = 2 * step, step
+    for _ in range(3):
+        foot, vel = foot + vel, vel * 0.8
+    coasted, unchecked = foot + vel, 2 * step + 4 * step
+    lead = [[_box(x, 300, h=h)] for x in (0.0, step, 2 * step)] + [[], [], []]
+    assert _ids(lead + [[_box(coasted, 300, h=h)]])[-1] == [1]
+    assert _ids(lead + [[_box(unchecked, 300, h=h)]])[-1] == [2]
+    assert _ids(lead + [[_box(coasted, 300, h=h), _box(unchecked, 300, h=h)]])[-1] == [1, 2]
+
+
+def test_one_stopped_frame_keeps_half_the_old_speed():
+    # The newest step is only half the velocity. After one stopped frame the track still leads
+    # by half a step: that box is the runner, and both the stopped box and a full step ahead are not.
+    h, step = 100.0, 90.0
+    stopped = 2 * step
+    frames = [[_box(x, 300, h=h)] for x in (0.0, step, stopped, stopped)]
+    frames.append([_box(stopped, 300, h=h), _box(stopped + 0.5 * step, 300, h=h), _box(stopped + step, 300, h=h)])
+    assert _ids(frames)[-1] == [2, 1, 3]
+
+
 def test_plain_association_has_no_velocity_or_kit_gates():
     # close-ups use tangles=False: runners crossing between samples are matched to the nearest last position
     frames = [(np.array([_box(100 + 25 * k, 300), _box(400 - 15 * k, 300)], float), lambda p: p) for k in range(14)]

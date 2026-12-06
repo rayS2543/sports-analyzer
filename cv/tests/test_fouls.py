@@ -306,6 +306,24 @@ def test_swing_is_a_limb_moving_relative_to_its_own_hips():
     assert fouls._swing(posed[:1], 1.1, 0, "rank") is None  # one frame: no speed
 
 
+def test_a_swing_counts_only_inside_the_last_three_tenths():
+    # The boot's motion is what names the challenger. A swing that starts exactly 0.3 s before the
+    # contact counts; the same swing one float earlier is outside the window and the standing player stays.
+    still, kick = standing(500), standing(500)
+    kick = kick.copy()
+    kick[fouls.K["rank"], :2] += (60, -15)
+    contact, edge = 1.0, 0.7
+
+    def challenger(t_back):
+        posed = _posed([(t_back, still, still), (edge + 0.05, still, kick), (contact, still, kick)])
+        return fouls._initiator(posed, contact, 0, {"striker": "lkne"}, {"striker": "rank"})
+
+    j, _, sw = challenger(edge)
+    assert j == 1 and sw[1] > fouls.SWING_MIN
+    j, _, sw = challenger(math.nextafter(edge, 0.0))
+    assert j == 0 and sw[1] == 0.0
+
+
 def test_the_limb_that_swings_is_the_challenger_not_the_one_in_the_way():
     in_the_way, kicker = standing(500), standing(560)
     boot = kicker.copy()
