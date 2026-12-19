@@ -1,4 +1,5 @@
 import json
+import os
 from unittest.mock import Mock, patch
 
 import pytest
@@ -136,6 +137,52 @@ def test_crashed_process_is_failed(client):
     assert body["status"] == "failed" and "code -9" in body["error"]
 
 
+def test_untracked_analysis_is_judged_by_progress_age(client, env):
+    # After a server reload the Popen handle is gone. Fresh progress still means running;
+    # a file older than STALE_SECONDS is a hung job, written out as failed so the UI can retry.
+    out = env / "46338651" / "12.0-17.0"
+    out.mkdir(parents=True)
+    progress = out / "progress.json"
+    progress.write_text(json.dumps({"stage": "detect", "progress": 0.4}))
+    assert client.get("/var/analysis/46338651" + WINDOW).json["status"] == "running"
+    os.utime(progress, (0, 0))
+    body = client.get("/var/analysis/46338651" + WINDOW).json
+    assert body["status"] == "failed" and "stopped updating" in body["error"]
+    assert json.loads((out / "error.json").read_text())["error"] == body["error"]
+
+
+def test_failed_analysis_can_be_retried(client, env):
+    out = env / "46338651" / "12.0-17.0"
+    out.mkdir(parents=True)
+    (out / "error.json").write_text(json.dumps({"error": "no calibration"}))
+    result, _, popen = start(client)
+    assert result.status_code == 202 and result.json["status"] == "queued"
+    popen.assert_called_once()
+    assert not (out / "error.json").exists()
+
+
+def test_clip_without_a_downloadable_source_is_rejected(client):
+    page_only = {
+        "videos": [{"id": 46338651, "headline": "Highlights",
+                    "links": {"web": {"href": "https://www.espn.com/video/clip?id=46338651"}}}],
+    }
+    with patch("routes.var_clips.requests.get", return_value=response(page_only)), \
+            patch("routes.var_analysis.subprocess.Popen") as popen:
+        result = client.post("/var/analyze", json={"league": "PD", "event": "748191", "clip": "46338651",
+                                                   "start": 12, "end": 17})
+    assert result.status_code == 422 and "no downloadable source" in result.json["error"]
+    popen.assert_not_called()
+
+
+def test_analyze_reports_espn_clip_list_failure(client):
+    with patch("routes.var_clips.requests.get", side_effect=requests.Timeout), \
+            patch("routes.var_analysis.subprocess.Popen") as popen:
+        result = client.post("/var/analyze", json={"league": "PD", "event": "748191", "clip": "46338651",
+                                                   "start": 12, "end": 17})
+    assert result.status_code == 502 and result.json["error"] == "Could not load ESPN clips"
+    popen.assert_not_called()
+
+
 def test_clip_not_in_event_is_rejected(client):
     result, _, popen = start(client, clip="999")
     assert result.status_code == 404
@@ -196,6 +243,8 @@ def test_assess_uses_nearest_frame_in_shot(client, env):
     assert result["feasibility"]["available"] and result["feasibility"]["goalkeeper"] == "located"
     assert client.post("/var/assess", json={**body, "t": 2.15}).json["verdict"] == "inconclusive"
     assert client.post("/var/assess", json={**body, "attacking_team": "C"}).status_code == 400
+    assert client.post("/var/assess", json={**body, "t": True}).status_code == 400
+    assert client.post("/var/assess", json={**body, "attacker_track_id": True}).status_code == 400
     assert client.post("/var/assess", json={**body, "clip": "1"}).status_code == 404
     assert client.post("/var/assess", json={**body, "end": 6}).status_code == 404
     assert client.post("/var/assess", json={**body, "end": None}).status_code == 400

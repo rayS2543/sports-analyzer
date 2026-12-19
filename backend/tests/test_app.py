@@ -409,6 +409,14 @@ def test_concurrent_identical_requests_share_one_upstream_call(client):
     assert upstream.call_count == 1
 
 
+def test_predictions_surfaces_upstream_rate_limits(client):
+    with patch("football_client.requests.get", return_value=FakeResponse({"message": "slow down"}, status_code=429)):
+        resp = client.get("/predictions?league=PD")
+
+    assert resp.status_code == 429
+    assert resp.get_json()["error"] == "football-data.org rate limit hit, please try again shortly."
+
+
 def test_predictions_picks_higher_rated_team_as_winner(client):
     finished_payload = {
         "matches": [make_match("Real Madrid", "Barcelona", 3, 0, date.today().isoformat())]

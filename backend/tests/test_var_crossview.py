@@ -222,6 +222,23 @@ def test_untracked_job_is_judged_by_progress_age(client, env):
     assert got["status"] == "failed" and "stopped updating" in got["error"]
 
 
+def test_crossview_exception_releases_the_heavy_slot(client, env, monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise OSError("cv interpreter vanished")
+
+    monkeypatch.setattr(var_analysis.subprocess, "Popen", boom)
+    assert client.post(URL, json=BODY).status_code == 202
+    var_analysis._crossview[2].thread.join(5)
+    got = client.get(Q).json
+    assert got["status"] == "failed" and "Could not run the cross-view job" in got["error"]
+    # The slot must not stay busy: a later window analysis is allowed to start.
+    with patch("routes.var_clips.requests.get", return_value=response({
+        "videos": [{"id": int(CLIP), "headline": "Replay", "links": {"source": {"href": SOURCE}}}],
+    })), patch("routes.var_analysis.subprocess.Popen", return_value=FakeProcess()):
+        retry = client.post("/var/analyze", json={"league": "PD", "event": "704966", "clip": CLIP, "start": 30, "end": 35})
+    assert retry.status_code == 202
+
+
 # ---------- a live part from another clip of the same ESPN event ----------
 
 def response(data):
