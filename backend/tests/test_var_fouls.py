@@ -1,4 +1,5 @@
 import json
+import os
 from unittest.mock import Mock, patch
 
 import pytest
@@ -249,6 +250,26 @@ def test_crashed_job_is_reported_failed(client, data):
         client.post("/var/fouls", json=BODY)
     got = client.get(Q).json
     assert got["status"] == "failed" and "exited with code 1" in got["error"]
+
+
+def test_untracked_foul_review_is_judged_by_progress_age(client, data):
+    progress = data / "fouls.progress.json"
+    progress.write_text(json.dumps({"stage": "pose", "progress": 0.2}))
+    assert client.get(Q).json["status"] == "running"
+    os.utime(progress, (0, 0))
+    got = client.get(Q).json
+    assert got["status"] == "failed" and "stopped updating" in got["error"]
+    assert json.loads((data / "fouls.error.json").read_text())["error"] == got["error"]
+
+
+def test_unreadable_foul_result_is_failed_not_an_empty_review(client, data):
+    (data / "fouls.json").write_text("[]")
+    got = client.get(Q).json
+    assert got["status"] == "failed" and got["error"] == "The foul review result could not be read"
+    assert got["incidents"] is None
+    (data / "fouls.json").write_text("{")
+    got = client.get(Q).json
+    assert got["status"] == "failed" and got["error"] == "The foul review result could not be read"
 
 
 # ---------- several angles of one incident ----------
