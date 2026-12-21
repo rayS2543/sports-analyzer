@@ -1,0 +1,72 @@
+- generic [ref=e3]:
+  - link "Skip to content" [ref=e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary "Workspace" [ref=e5]:
+    - link [ref=e6] [cursor=pointer]:
+      - /url: /
+      - heading "Sports Analyzer" [level=1] [ref=e11]
+    - navigation "Primary" [ref=e12]:
+      - link "Matches" [ref=e13] [cursor=pointer]:
+        - /url: /
+      - link "Your news" [ref=e19] [cursor=pointer]:
+        - /url: /feed
+      - link "Elo" [ref=e24] [cursor=pointer]:
+        - /url: /elo
+      - link "VAR" [ref=e28] [cursor=pointer]:
+        - /url: /var
+    - generic [ref=e33]:
+      - heading "Following" [level=2] [ref=e34]
+      - paragraph [ref=e35]: Follow a club to keep it close.
+    - generic [ref=e36]:
+      - button "Commands ⌘ K" [ref=e37] [cursor=pointer]:
+        - text: Commands
+        - generic [ref=e40]: ⌘ K
+      - button "Settings" [ref=e41] [cursor=pointer]
+  - banner [ref=e46]:
+    - generic [ref=e47]: Matches
+    - generic [ref=e49]:
+      - button "Open commands" [ref=e50] [cursor=pointer]
+      - button "Interface settings" [ref=e53] [cursor=pointer]
+  - main [ref=e58]:
+    - generic [ref=e59]:
+      - region "Today’s games" [ref=e60]:
+        - generic [ref=e61]:
+          - heading "Today’s games" [level=2] [ref=e62]
+          - paragraph [ref=e63]: Monday, November 9
+        - group "Filter by league" [ref=e64]:
+          - button "All" [pressed] [ref=e65] [cursor=pointer]
+        - list [ref=e66]:
+          - listitem [aria-hidden] [ref=e67]
+          - listitem [aria-hidden] [ref=e75]
+          - listitem [aria-hidden] [ref=e83]
+      - region "La Liga" [ref=e91]:
+        - generic [ref=e92]:
+          - heading "La Liga" [level=2] [ref=e94]
+          - navigation "Choose league" [ref=e95]:
+            - list [ref=e96]
+        - generic [ref=e97]:
+          - generic [ref=e99]:
+            - heading "Table" [level=2] [ref=e101]
+            - generic "Loading" [ref=e102]
+          - generic [ref=e143]:
+            - generic [ref=e144]:
+              - heading "Recent results" [level=2] [ref=e146]
+              - generic "Loading" [ref=e147]
+            - generic [ref=e168]:
+              - generic [ref=e169]:
+                - heading "Match tips" [level=2] [ref=e170]
+                - generic [ref=e171]: Elo · home / draw / away
+              - generic "Loading" [ref=e172]
+        - generic [ref=e189]:
+          - generic [ref=e191]:
+            - generic [ref=e192]:
+              - heading "Elo ratings" [level=2] [ref=e193]
+              - generic [ref=e194]: Last 90 days
+            - generic "Loading" [ref=e195]
+          - generic [ref=e228]:
+            - paragraph [ref=e229]: "Power rankings from the same Elo model that drives match tips: home advantage, draws, and margin of victory included."
+            - link "Open Elo ratings" [ref=e230] [cursor=pointer]:
+              - /url: /elo?league=PD
+        - generic [ref=e231]:
+          - heading "Clubs" [level=2] [ref=e233]
+          - list

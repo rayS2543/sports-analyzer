@@ -22,11 +22,11 @@ export default function LeagueSelector({ league, onChange, onLeaguesLoaded }) {
       });
   }, []);
 
-  if (error) return <p className="text-sm text-loss">{error}</p>;
+  if (error) return <p className="text-xs text-live">{error}</p>;
 
   return (
-    <nav aria-label="Choose league" className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto [scrollbar-width:none]">
-      <ul className="league-segments">
+    <nav aria-label="Choose league" className="overflow-x-auto [scrollbar-width:none]">
+      <ul className="flex items-center gap-2 border-b border-line text-xs font-medium">
         {leagues.map((l) => {
           const active = l.code === league;
           return (
@@ -35,8 +35,10 @@ export default function LeagueSelector({ league, onChange, onLeaguesLoaded }) {
                 type="button"
                 aria-current={active ? "true" : undefined}
                 onClick={() => onChange(l.code)}
-                className={`relative text-sm font-medium transition-colors duration-150 ${
-                  active ? "text-fg" : "text-muted hover:text-fg"
+                className={`py-1.5 px-2.5 transition-colors duration-100 relative ${
+                  active
+                    ? "text-fg font-semibold border-b-2 border-accent -mb-[1px]"
+                    : "text-muted hover:text-fg"
                 }`}
               >
                 {l.name}

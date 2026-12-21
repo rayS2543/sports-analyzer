@@ -1,134 +1,144 @@
 ---
 name: Sports Analyzer
-description: Apple-inspired web interface for the existing sports application.
+style: DATA-DENSE DASHBOARD
+reference: Linear in-app density and IBM Carbon flatness (borders and surface steps, not shadows)
 colors:
-  canvas: "rgb(242 242 247)"
-  canvas-dark: "rgb(0 0 0)"
+  canvas: "rgb(246 248 250)"
+  canvas-dark: "rgb(15 17 19)"
   surface: "rgb(255 255 255)"
-  surface-dark: "rgb(28 28 30)"
-  raised: "rgb(229 229 234)"
-  raised-dark: "rgb(44 44 46)"
-  line: "rgb(198 198 200)"
-  line-dark: "rgb(72 72 74)"
-  fg: "rgb(28 28 30)"
-  fg-dark: "rgb(255 255 255)"
-  muted: "rgb(99 99 102)"
-  muted-dark: "rgb(174 174 178)"
-  faint: "rgb(108 108 112)"
-  faint-dark: "rgb(152 152 157)"
-  accent: "rgb(0 102 214)"
-  accent-dark: "rgb(10 132 255)"
+  surface-dark: "rgb(22 24 28)"
+  raised: "rgb(238 241 245)"
+  raised-dark: "rgb(30 33 38)"
+  line: "rgb(218 222 229)"
+  line-dark: "rgb(42 46 53)"
+  fg: "rgb(18 21 24)"
+  fg-dark: "rgb(240 243 246)"
+  muted: "rgb(102 110 122)"
+  muted-dark: "rgb(148 155 166)"
+  faint: "rgb(140 148 159)"
+  faint-dark: "rgb(100 107 118)"
+  accent: "rgb(37 99 235)"
+  accent-dark: "rgb(59 130 246)"
   accent-fg: "rgb(255 255 255)"
   accent-fg-dark: "rgb(255 255 255)"
-  win: "rgb(31 122 53)"
-  win-dark: "rgb(48 209 88)"
-  loss: "rgb(194 30 23)"
-  loss-dark: "rgb(255 105 97)"
-  live: "rgb(194 30 23)"
-  live-dark: "rgb(255 105 97)"
-  material: "rgb(250 250 252)"
-  material-dark: "rgb(38 38 40)"
+  live: "rgb(220 38 38)"
+  live-dark: "rgb(239 68 68)"
+  elo-home: "rgb(37 99 235)"
+  elo-home-dark: "rgb(59 130 246)"
+  elo-draw: "rgb(100 116 139)"
+  elo-draw-dark: "rgb(148 163 184)"
+  elo-away: "rgb(22 163 74)"
+  elo-away-dark: "rgb(34 197 94)"
 typography:
-  caption:
-    fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: ".75rem"
-  footnote:
-    fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: ".8125rem"
-  subheadline:
-    fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: ".9375rem"
-  body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-  headline:
-    fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-  title3:
-    fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: "1.25rem"
-  title2:
-    fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: "1.375rem"
-  title1:
-    fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: "1.75rem"
-  large-title:
-    fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: "2.125rem"
-rounded:
-  content: "20px"
-  match: "18px"
-  navigation-item: "12px"
-  sheet: "24px"
+  font-sans: "Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif"
+  font-mono: "'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace"
+  scale:
+    caption:
+      fontSize: "12px"
+      lineHeight: "16px"
+    body:
+      fontSize: "13px"
+      lineHeight: "18px"
+    body-lg:
+      fontSize: "14px"
+      lineHeight: "20px"
+    heading-sm:
+      fontSize: "14px"
+      lineHeight: "20px"
+    heading-md:
+      fontSize: "16px"
+      lineHeight: "22px"
+    heading-lg:
+      fontSize: "18px"
+      lineHeight: "24px"
+    heading-xl:
+      fontSize: "20px"
+      lineHeight: "26px"
 spacing:
-  content: "24px"
-  section-gap: "36px"
-components:
-  content-section:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.fg}"
-    rounded: "{rounded.content}"
-    padding: "{spacing.content}"
+  base: "4px"
+  density: "compact"
+  row-height: "36px-40px"
+radius:
+  default: "6px"
+  pills: "9999px (league chips and avatar monograms only)"
+motion:
+  duration-max: "120ms"
+  easing: "ease-out"
 ---
 
-# Design System: Sports Analyzer
+# Design System: Sports Analyzer (Data-Dense Dashboard)
 
-## Overview
+## Direction
 
-The user's pinned Apple 26 direction guides a shared web interface: clear hierarchy, restrained semantic color, opaque content and softly rounded navigation. This documents the implemented restyle, not a feature or backend rewrite. Existing sports data, routes, and product behavior remain the product source of truth; missing product facts are unresolved rather than inferred here.
+A daily football scoring and predictive analytics tool for supporters. Styled with Linear's in-app information density and IBM Carbon's structural flatness (1px borders and surface tone steps, not elevation shadows).
 
-The implementation is a browser application. Apple-inspired materials, type and controls are web approximations, with no claim of native platform rendering.
+Answers the core user question immediately above the fold:
+"What is live, what finished, and what does the model think happens next?"
 
-## Colors
+## Identity & Model Strip
 
-Frontmatter records paired light and dark values using the CSS token names. `canvas` is the page background; `surface` holds content; `raised` separates controls; `line` draws dividers. `fg`, `muted`, and `faint` form the text hierarchy. `accent` marks actionable emphasis with `accent-fg` for its foreground. `win`, `loss`, and `live` communicate sports states alongside text or other cues. `material` belongs to navigation. The light result green is a custom accessible semantic variant, paired with the brighter dark result green. Checkbox and radio controls use the neutral foreground tint.
+Before any league table, the header carries the app's real, backtested performance metrics:
+- 48.7% overall accuracy
+- 64.9% on decisive matches
+- 42.0% home-pick baseline
+- 1,752 matches backtested (2024-25, 5 leagues)
 
-CSS custom properties in `frontend/src/interface.css` are the runtime source of truth. Tailwind maps semantic colors through `rgb(var(--token) / <alpha-value>)`. System dark mode applies unless explicitly overridden; the settings sheet can choose System, Light, or Dark.
+No other statistics are invented.
 
-## Typography
+## Signature Element: The Elo Split Bar
 
-All roles use the system font stack in frontmatter. Apple platforms select their installed system font (San Francisco); SF is not bundled or downloaded. Other platforms use their own system UI font. This is a shared Apple-inspired web type scale in rem, not native Dynamic Type. Where supported, `font: -apple-system-body` supplies a browser body-font enhancement; it does not make the entire hierarchy native.
+The Elo three-way probability bar is the core visual motif across all match displays:
+- Every match row (live, finished, upcoming) carries the `[ Home % | Draw % | Away % ]` distribution bar.
+- On live and upcoming matches, the bar immediately exposes the predictive model's expectation.
+- On finished matches, the bar sits directly adjacent to the final match score, enabling immediate visual self-grading of the model against the actual result.
 
-Caption and footnote support secondary information; subheadline supports rows and navigation; body supports reading; headline supports toolbar titles; title 3 through large title establish page hierarchy. Body defaults to 1.5 line height and -.012em letter spacing. Large titles use weight 700; shared section headings use 650; toolbar titles use 600. Introductory prose is capped at 65ch.
+## Tokens
 
-## Layout
+### 1. Colors
+- **Accent**: Exactly one accent hue (`#2563eb` light / `#3b82f6` dark) reserved strictly for interactive actions and active navigation states.
+- **Semantic color**:
+  - Live indicator: red (`#dc2626` light / `#ef4444` dark).
+  - Elo Home: blue (`#2563eb` light / `#3b82f6` dark).
+  - Elo Draw: neutral slate (`#64748b` light / `#94a3b8` dark).
+  - Elo Away: green (`#16a34a` light / `#22c55e` dark).
+- **Team & League Identity**: Enters exclusively via official team crests and league competition logos provided by the data source. When no crest exists for a team, a 2-3 letter text monogram occupies a fixed 24x24px slot. Never render simulated crests, generic badges, or decorative colored circles.
 
-Desktop uses a fixed sidebar (232px wide, 16px outer inset), a sticky toolbar, and content offset beside navigation. Page content is centered within 1320px; the separate Tailwind `max-w-page` utility is 72rem. Shared content sections use the documented padding and gaps.
+### 2. Typography
+- **UI Sans**: `Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif` for labels, team names, navigation, and notes.
+- **Data Mono**: `'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace` with `tabular-nums` for all scores, standings points, goal counts, kickoff times, Elo ratings, and probability percentages.
+- **Scale**: Body 13px-14px; headings 14px-20px. Strict ceiling of 20px on headings.
 
-At 1100px and below, the sidebar narrows to 208px and content spacing contracts. At 767px and below, the sidebar yields to four bottom tabs: Matches, Your news, Elo, and VAR. The toolbar remains accessible, content reserves bottom-navigation space, and safe-area insets protect controls. Sheets become bottom sheets with a maximum height of 85dvh. Long tables and segmented controls retain horizontal overflow where needed.
+### 3. Spacing & Density
+- Grid: Multiples of 4px exclusively (4px, 8px, 12px, 16px, 20px, 24px).
+- Corner radius: 6px standard on cards, containers, inputs, and buttons. Pill radius (`rounded-full`) is restricted strictly to league filter chips and status tags.
+- Density targets:
+  - Match rows: 36px - 40px height.
+  - Table rows: 36px - 38px height.
+  - Full league standings table: 20 teams (18 for Bundesliga), never truncated to two.
+  - Fixtures & results: full column height, no wasted empty card margins.
+  - Coverage: La Liga, Premier League, Serie A, Bundesliga, Ligue 1, plus Champions League.
 
-## Elevation & Depth
+### 4. Motion
+- Max duration 120ms ease-out. No bounce, no spring, no decorative morphs.
+- Live scores and data updates refresh without full-page replacement spinners.
 
-**Opaque content rule.** Content sections, match tiles, tables, and sheets remain opaque. Only the shared sidebar, toolbar and tab bar use the navigation material treatment.
+## Bans
 
-Navigation starts with an opaque fallback. When backdrop filters are supported, it uses a 24px blur, 140% saturation and .94 background opacity: a web regular-material approximation, not native Liquid Glass. Unsupported browsers keep the opaque background. Theme-specific shadows gently separate navigation; sheets use a stronger modal shadow. Reduced transparency and increased contrast remove navigation blur and shadows.
+- No gradients
+- No glass or backdrop blur
+- No glow effects
+- No oversized rounded cards (e.g. 20px+ radius)
+- No empty hero fields or padded void space
+- No stock or abstract decorative imagery
+- No emoji icons (single stroke SVG icon set, 16px, 1.5 stroke)
+- No decorative color without semantic purpose
+- No placeholder-grade copy
 
-## Shapes
+## Copy Protection Rules
 
-Content sections use softly rounded corners; match tiles and toolbar use 18px corners, sidebar 22px, and selected navigation items 12px. Desktop sheets use 24px corners; mobile sheets use 26px top corners. The mobile tab container uses a 28px radius. Fine borders establish content boundaries without translucent content layers.
-
-## Components
-
-Navigation pairs 22px line icons with visible labels, semantic links and a selected state. The shared toolbar provides commands and settings actions. Following links reflect existing favorite clubs rather than invented sample content.
-
-The modal settings sheet offers appearance, Reduce transparency, and Increase contrast. Preferences are persisted in local storage when available. The commands sheet lists destinations, Review checks, settings and reload. Dialogs use the browser's modal dialog behavior; close controls restore focus to the opener. No native Mac menu bar or Swift availability checks are implemented.
-
-Keyboard shortcuts are Alt+Shift+1–4 for the four destinations, Alt+Shift+5 for Review checks, Cmd/Ctrl+K for Commands, and Cmd/Ctrl+Comma for settings. Shortcut handling avoids editable controls. Keep these discoverable in navigation and command UI.
-
-Interactive targets have a minimum 44px height and, for buttons and links, a minimum 44px width. Checkbox/radio labels provide the surrounding target. A skip link and visible 3px accent focus ring support keyboard use. Disabled buttons use .5 opacity. Press feedback changes opacity without scaling; hover treatment is limited to fine pointers with hover support.
-
-Accessibility media queries cover `prefers-reduced-transparency`, `prefers-contrast: more`, `forced-colors`, and `prefers-reduced-motion`. Explicit transparency and contrast toggles provide access when browser preference exposure is unavailable. Increased contrast promotes secondary text and lines to foreground color; forced colors uses system Canvas/CanvasText and Highlight. Reduced motion removes animations and transitions. Ordinary pressable color transitions last 140ms with ease-out.
-
-## Do's and Don'ts
-
-- Do reuse semantic tokens, the shared type scale, navigation, and settings patterns across screens.
-- Do preserve sports content and existing product behavior; document unresolved product facts honestly.
-- Do keep navigation labels visible and controls keyboard accessible with 44px targets.
-- Do verify both color schemes, compact layouts, and accessibility preferences.
-- Don't apply translucent materials to content or advertise native Liquid Glass, native Dynamic Type, or a native Mac menu bar.
-- Don't bundle SF fonts or add native Swift `#available` logic to this web implementation.
-
-## Page action commands
-
-The Commands sheet includes available page actions. Alt+Shift+F follows or unfollows the current club, Alt+Shift+G gets the entered clip, Alt+Shift+U opens upload, and Alt+Shift+A runs an available analysis. Disabled or nonvisible controls are excluded.
+Copy must remain plain, specific, and fact-focused.
+Every label and line must contain a real number, a named team/league, or a specific action.
+Banned terminology list (0 occurrences permitted):
+`delve`, `unlock`, `elevate`, `empower`, `seamless`, `robust`, `leverage`, `showcase`, `transformative`, `revolutionize`, `effortlessly`, `cutting-edge`, `game-changer`, `"transform your workflow"`, `"unlock the power of"`, `"in today's fast-paced world"`, `"supercharge"`.
+Banned sentence patterns: `"not just X, but Y"`, rule-of-three filler padding, and repetitive triplet sentence structures.
+Swap test: Any sentence that could apply to another sport without changes must be rewritten for football specificity.

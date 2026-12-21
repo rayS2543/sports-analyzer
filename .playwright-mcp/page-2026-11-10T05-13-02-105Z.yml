@@ -1,0 +1,42 @@
+- generic [ref=f29e3]:
+  - link "Skip to content" [ref=f29e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary "Workspace" [ref=f29e5]:
+    - link [ref=f29e6] [cursor=pointer]:
+      - /url: /
+      - heading "Sports Analyzer" [level=1] [ref=f29e11]
+    - navigation "Primary" [ref=f29e12]:
+      - link "Matches" [ref=f29e13] [cursor=pointer]:
+        - /url: /
+      - link "Your news" [ref=f29e19] [cursor=pointer]:
+        - /url: /feed
+      - link "Elo" [ref=f29e24] [cursor=pointer]:
+        - /url: /elo
+      - link "VAR" [ref=f29e28] [cursor=pointer]:
+        - /url: /var
+    - generic [ref=f29e33]:
+      - heading "Following" [level=2] [ref=f29e34]
+      - paragraph [ref=f29e35]: Follow a club to keep it close.
+    - generic [ref=f29e36]:
+      - button "Commands ⌘ K" [ref=f29e37] [cursor=pointer]:
+        - text: Commands
+        - generic [ref=f29e40]: ⌘ K
+      - button "Settings" [ref=f29e41] [cursor=pointer]
+  - banner [ref=f29e46]:
+    - generic [ref=f29e47]:
+      - link "Back to Sports Analyzer" [ref=f29e48] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f29e51]: Matches
+    - generic [ref=f29e52]:
+      - button "Open commands" [ref=f29e53] [cursor=pointer]
+      - button "Interface settings" [ref=f29e56] [cursor=pointer]
+  - main [ref=f29e61]:
+    - generic [ref=f29e62]:
+      - generic [ref=f29e63]:
+        - generic [ref=f29e65]:
+          - heading "FC Barcelona" [level=1] [ref=f29e66]
+          - paragraph [ref=f29e67]: Champions League
+        - button "Follow" [ref=f29e68] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f29e69]: +
+          - text: Follow
+      - generic "Loading" [ref=f29e70]

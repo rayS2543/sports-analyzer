@@ -2,10 +2,10 @@ import { API_BASE } from "../apiBase";
 import React, { useEffect, useState } from "react";
 
 export const chipClasses = (active) =>
-  `pressable shrink-0 rounded-xl px-3.5 h-11 text-sm font-medium border whitespace-nowrap ${
+  `shrink-0 rounded-full px-2.5 py-1 text-xs font-medium border transition-colors duration-100 whitespace-nowrap leading-none ${
     active
-      ? "bg-raised border-faint text-fg"
-      : "border-line text-muted hover:text-fg hover:border-faint"
+      ? "bg-accent border-accent text-accent-fg"
+      : "bg-surface border-line text-muted hover:text-fg hover:border-faint"
   }`;
 
 export default function LeagueChips({ selected, onChange }) {
@@ -31,14 +31,29 @@ export default function LeagueChips({ selected, onChange }) {
   };
 
   return (
-    <div className="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap [scrollbar-width:none]" role="group" aria-label="Filter by league">
-      <button type="button" aria-pressed={allSelected} onClick={() => onChange([])} className={chipClasses(allSelected)}>
+    <div
+      className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]"
+      role="group"
+      aria-label="Filter by league"
+    >
+      <button
+        type="button"
+        aria-pressed={allSelected}
+        onClick={() => onChange([])}
+        className={chipClasses(allSelected)}
+      >
         All
       </button>
       {leagues.map((l) => {
         const active = !allSelected && selected.includes(l.code);
         return (
-          <button key={l.code} type="button" aria-pressed={active} onClick={() => toggle(l.code)} className={chipClasses(active)}>
+          <button
+            key={l.code}
+            type="button"
+            aria-pressed={active}
+            onClick={() => toggle(l.code)}
+            className={chipClasses(active)}
+          >
             {l.name}
           </button>
         );

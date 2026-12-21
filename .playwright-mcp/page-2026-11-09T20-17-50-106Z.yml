@@ -1,0 +1,269 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e2]: Design preview · Fictional stories and statistics
+  - generic [ref=f4e4]:
+    - complementary [ref=f4e5]:
+      - generic [ref=f4e9]:
+        - text: Sports Analyzer
+        - generic [ref=f4e10]: Your football, connected
+      - navigation "Main navigation" [ref=f4e11]:
+        - button "Your news 6" [pressed] [ref=f4e12] [cursor=pointer]:
+          - text: Your news
+          - generic [ref=f4e13]: "6"
+        - button "Saved stories 0" [ref=f4e14] [cursor=pointer]:
+          - text: Saved stories
+          - generic [ref=f4e15]: "0"
+      - generic [ref=f4e16]:
+        - generic [ref=f4e17]:
+          - text: Following
+          - button "Manage follows" [ref=f4e18] [cursor=pointer]
+        - generic [ref=f4e19]:
+          - button "Barcelona 3" [ref=f4e20] [cursor=pointer]:
+            - text: Barcelona
+            - generic [ref=f4e21]: "3"
+          - button "Arsenal 2" [ref=f4e22] [cursor=pointer]:
+            - text: Arsenal
+            - generic [ref=f4e23]: "2"
+          - button "AC Milan 1" [ref=f4e24] [cursor=pointer]:
+            - text: AC Milan
+            - generic [ref=f4e25]: "1"
+          - button "Pedri 1" [ref=f4e26] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f4e27]: P
+            - text: Pedri
+            - generic [ref=f4e28]: "1"
+          - button "Bukayo Saka 1" [ref=f4e29] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f4e30]: BS
+            - text: Bukayo Saka
+            - generic [ref=f4e31]: "1"
+          - button "Lamine Yamal 1" [ref=f4e32] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f4e33]: LY
+            - text: Lamine Yamal
+            - generic [ref=f4e34]: "1"
+      - generic [ref=f4e35]:
+        - navigation [ref=f4e36]:
+          - button "Feed preferences" [ref=f4e37] [cursor=pointer]
+        - generic [ref=f4e38]:
+          - generic [ref=f4e39]: R
+          - generic [ref=f4e40]:
+            - text: Your workspace
+            - generic [ref=f4e41]: Personal edition
+    - generic [ref=f4e42]:
+      - banner [ref=f4e43]:
+        - generic [ref=f4e44]:
+          - generic [ref=f4e45]: Workspace
+          - generic [ref=f4e46]: /
+          - generic [ref=f4e47]: Your news
+        - generic [ref=f4e48]:
+          - searchbox "Search your news" [ref=f4e51]
+          - generic [ref=f4e52]: /
+      - generic [ref=f4e53]:
+        - generic [ref=f4e54]:
+          - generic [ref=f4e55]:
+            - heading "Your news" [level=1] [ref=f4e56]
+            - paragraph [ref=f4e57]: What matters across the teams and players you follow.
+          - button "Customize feed" [ref=f4e58] [cursor=pointer]
+        - generic "Filter by followed team or player" [ref=f4e59]:
+          - button "All following" [ref=f4e60] [cursor=pointer]
+          - button "Barcelona" [ref=f4e62] [cursor=pointer]
+          - button "Arsenal" [ref=f4e63] [cursor=pointer]
+          - button "AC Milan" [ref=f4e64] [cursor=pointer]
+          - button "Pedri" [ref=f4e65] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f4e66]: P
+            - text: Pedri
+          - button "Bukayo Saka" [ref=f4e67] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f4e68]: BS
+            - text: Bukayo Saka
+          - button "Lamine Yamal" [ref=f4e69] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f4e70]: LY
+            - text: Lamine Yamal
+        - generic [ref=f4e71]:
+          - main [ref=f4e72]:
+            - generic "News view" [ref=f4e73]:
+              - button "Following 6" [pressed] [ref=f4e74] [cursor=pointer]:
+                - text: Following
+                - generic [ref=f4e75]: "6"
+              - button "Saved 0" [ref=f4e76] [cursor=pointer]:
+                - text: Saved
+                - generic [ref=f4e77]: "0"
+            - generic [ref=f4e78]:
+              - generic "Filter news topics" [ref=f4e79]:
+                - button "All news" [pressed] [ref=f4e80] [cursor=pointer]
+                - button "Performance" [ref=f4e81] [cursor=pointer]
+                - button "Availability" [ref=f4e82] [cursor=pointer]
+                - button "Team news" [ref=f4e83] [cursor=pointer]
+                - button "Transfers" [ref=f4e84] [cursor=pointer]
+              - combobox "Sort stories" [ref=f4e85]:
+                - option "For you" [selected]
+                - option "Latest first"
+            - generic [ref=f4e86]: Your latest updates
+            - generic [ref=f4e87]:
+              - article [ref=f4e88]:
+                - generic [ref=f4e89]:
+                  - generic [aria-hidden] [ref=f4e90]: P
+                  - generic [ref=f4e91]: Pedri
+                  - generic [ref=f4e92]: ·
+                  - generic [ref=f4e93]: Performance
+                  - generic [ref=f4e94]: ·
+                  - generic [ref=f4e95]: 2h
+                  - 'button "Save story: Pedri’s best game this week was about control, not goals" [ref=f4e96] [cursor=pointer]'
+                - heading "Pedri’s best game this week was about control, not goals" [level=2] [ref=f4e97]
+                - paragraph [ref=f4e98]: Four chances created and a 93% passing rate tell part of the story. His movement under pressure gave Barcelona a route through midfield — and made this his standout performance of the week.
+                - generic [ref=f4e99]:
+                  - generic [ref=f4e100]: 88 min
+                  - generic [ref=f4e101]: 93% pass accuracy
+                  - generic [ref=f4e102]: 4 chances created
+                - generic [ref=f4e103]:
+                  - generic [ref=f4e104]:
+                    - button "Match report + statistics" [ref=f4e105] [cursor=pointer]
+                    - generic [ref=f4e106]: · Sample
+                  - button "Read context" [ref=f4e107] [cursor=pointer]
+              - article [ref=f4e108]:
+                - generic [ref=f4e109]:
+                  - generic [aria-hidden] [ref=f4e110]: BS
+                  - generic [ref=f4e111]: Bukayo Saka
+                  - generic [ref=f4e112]: ·
+                  - generic [ref=f4e113]: Availability
+                  - generic [ref=f4e114]: ·
+                  - generic [ref=f4e115]: 3h
+                  - 'button "Save story: Why Saka missed the match, and what’s known about his return" [ref=f4e116] [cursor=pointer]'
+                - heading "Why Saka missed the match, and what’s known about his return" [level=2] [ref=f4e117]
+                - paragraph [ref=f4e118]: The sample club report describes a precautionary rest. There is no confirmed return date. Here’s what the report says, what remains unclear and what to watch for in the next squad announcement.
+                - generic [ref=f4e119]:
+                  - generic [ref=f4e120]:
+                    - button "Club update" [ref=f4e121] [cursor=pointer]
+                    - generic [ref=f4e122]: · Sample
+                  - button "Read context" [ref=f4e123] [cursor=pointer]
+              - article [ref=f4e124]:
+                - generic [ref=f4e125]:
+                  - generic [ref=f4e126]: AC Milan
+                  - generic [ref=f4e127]: ·
+                  - generic [ref=f4e128]: Team news
+                  - generic [ref=f4e129]: ·
+                  - generic [ref=f4e130]: 4h
+                  - 'button "Save story: Milan found more space by changing who drops into midfield" [ref=f4e131] [cursor=pointer]'
+                - heading "Milan found more space by changing who drops into midfield" [level=2] [ref=f4e132]
+                - paragraph [ref=f4e133]: A small shift in the build-up gave their midfield more time on the ball. What changed in the latest match, and what the next opponent could do about it.
+                - generic [ref=f4e134]:
+                  - generic [ref=f4e135]:
+                    - button "Match analysis" [ref=f4e136] [cursor=pointer]
+                    - generic [ref=f4e137]: · Sample
+                  - button "Read context" [ref=f4e138] [cursor=pointer]
+              - article [ref=f4e139]:
+                - generic [ref=f4e140]:
+                  - generic [aria-hidden] [ref=f4e141]: LY
+                  - generic [ref=f4e142]: Lamine Yamal
+                  - generic [ref=f4e143]: ·
+                  - generic [ref=f4e144]: Performance
+                  - generic [ref=f4e145]: ·
+                  - generic [ref=f4e146]: 5h
+                  - 'button "Save story: Yamal’s influence starts before the assist" [ref=f4e147] [cursor=pointer]'
+                - heading "Yamal’s influence starts before the assist" [level=2] [ref=f4e148]
+                - paragraph [ref=f4e149]: The final pass gets the credit. His carries and combinations on the right explain how the chances start — and why the attack keeps going through him.
+                - generic [ref=f4e150]:
+                  - generic [ref=f4e151]: 6 successful dribbles
+                  - generic [ref=f4e152]: 3 chances created
+                - generic [ref=f4e153]:
+                  - generic [ref=f4e154]:
+                    - button "Player analysis + statistics" [ref=f4e155] [cursor=pointer]
+                    - generic [ref=f4e156]: · Sample
+                  - button "Read context" [ref=f4e157] [cursor=pointer]
+              - article [ref=f4e158]:
+                - generic [ref=f4e159]:
+                  - generic [ref=f4e160]: Arsenal
+                  - generic [ref=f4e161]: ·
+                  - generic [ref=f4e162]: Transfers
+                  - generic [ref=f4e163]: ·
+                  - generic [ref=f4e164]: 7h
+                  - 'button "Save story: Arsenal’s midfield links: reported interest, no confirmed deal" [ref=f4e165] [cursor=pointer]'
+                - 'heading "Arsenal’s midfield links: reported interest, no confirmed deal" [level=2] [ref=f4e166]'
+                - paragraph [ref=f4e167]: A quick breakdown of the squad coverage, with reported interest kept separate from club announcements. What’s new, who’s reporting it and how much is confirmed.
+                - generic [ref=f4e168]:
+                  - generic [ref=f4e169]:
+                    - button "Transfer coverage" [ref=f4e170] [cursor=pointer]
+                    - generic [ref=f4e171]: · Sample
+                  - button "Read context" [ref=f4e172] [cursor=pointer]
+              - article [ref=f4e173]:
+                - generic [ref=f4e174]:
+                  - generic [ref=f4e175]: Barcelona
+                  - generic [ref=f4e176]: ·
+                  - generic [ref=f4e177]: Team news
+                  - generic [ref=f4e178]: ·
+                  - generic [ref=f4e179]: 9h
+                  - 'button "Save story: What Barcelona’s next match could ask of their midfield" [ref=f4e180] [cursor=pointer]'
+                - heading "What Barcelona’s next match could ask of their midfield" [level=2] [ref=f4e181]
+                - paragraph [ref=f4e182]: The next briefing connects recent form, player availability and the opposition. A short look at the questions that matter before the team sheet arrives.
+                - generic [ref=f4e183]:
+                  - generic [ref=f4e184]:
+                    - button "Match preview" [ref=f4e185] [cursor=pointer]
+                    - generic [ref=f4e186]: · Sample
+                  - button "Read context" [ref=f4e187] [cursor=pointer]
+            - generic [ref=f4e188]: You're caught up with this preview. All reporting and match data shown are illustrative.
+          - complementary [ref=f4e189]:
+            - generic [ref=f4e190]:
+              - generic [ref=f4e191]:
+                - heading "Your catch-up" [level=2] [ref=f4e192]
+                - generic [ref=f4e193]: 1 min read
+              - generic [ref=f4e198]:
+                - paragraph [ref=f4e199]:
+                  - strong [ref=f4e200]: Pedri’s best match of the week.
+                  - text: Four chances created, and the control behind Barcelona’s midfield.
+                - generic [ref=f4e201]: Performance · Pedri, Barcelona
+              - generic [ref=f4e206]:
+                - paragraph [ref=f4e207]:
+                  - strong [ref=f4e208]: Saka’s absence, explained.
+                  - text: A precautionary rest in the sample club report; a return date remains unconfirmed.
+                - generic [ref=f4e209]: Availability · Saka, Arsenal
+              - generic [ref=f4e214]:
+                - paragraph [ref=f4e215]:
+                  - strong [ref=f4e216]: Milan’s midfield is the story.
+                  - text: What changed in their latest match, and why it matters next.
+                - generic [ref=f4e217]: Team news · AC Milan
+              - paragraph [ref=f4e218]: Example briefing based on your follows. Fictional content.
+            - generic [ref=f4e219]:
+              - generic [ref=f4e220]:
+                - heading "Player focus" [level=2] [ref=f4e221]
+                - combobox "Choose player focus" [ref=f4e222]:
+                  - option "Pedri" [selected]
+                  - option "Bukayo Saka"
+                  - option "Lamine Yamal"
+              - generic [ref=f4e223]:
+                - generic [ref=f4e224]:
+                  - img [aria-hidden] [ref=f4e225]:
+                    - generic [ref=f4e229]: "8"
+                  - generic [ref=f4e230]:
+                    - heading "Pedri" [level=3] [ref=f4e231]
+                    - paragraph [ref=f4e232]: Barcelona · Midfielder
+                - generic [ref=f4e233]:
+                  - generic [ref=f4e234]: Appearances this week
+                  - generic [ref=f4e235]: "2"
+                - generic [ref=f4e236]:
+                  - generic [ref=f4e237]: Minutes played
+                  - generic [ref=f4e238]: "163"
+                - table "Sample match performances" [ref=f4e239]:
+                  - caption [ref=f4e240]: Sample match performances
+                  - rowgroup [ref=f4e241]:
+                    - row [ref=f4e242]:
+                      - columnheader "Match" [ref=f4e243]
+                      - columnheader "Min" [ref=f4e244]
+                      - columnheader "Rating" [ref=f4e245]
+                  - rowgroup [ref=f4e246]:
+                    - row [ref=f4e247]:
+                      - cell "Match A" [ref=f4e248]
+                      - cell "88′" [ref=f4e249]
+                      - cell "8.4" [ref=f4e250]
+                    - row [ref=f4e251]:
+                      - cell "Match B" [ref=f4e252]
+                      - cell "75′" [ref=f4e253]
+                      - cell "7.2" [ref=f4e254]
+                - paragraph [ref=f4e255]: Fictional statistics for this design preview.
+                - button "See Pedri’s stories" [ref=f4e256] [cursor=pointer]
+            - generic [ref=f4e257]:
+              - generic [ref=f4e258]:
+                - heading "Availability watch" [level=2] [ref=f4e259]
+                - generic [ref=f4e260]: Your players
+              - generic [ref=f4e261]:
+                - generic [ref=f4e262]: BS
+                - generic [ref=f4e263]:
+                  - generic [ref=f4e264]: Bukayo Saka
+                  - generic [ref=f4e265]: Reported precautionary rest
+                - generic [ref=f4e266]: Unconfirmed
+              - paragraph [ref=f4e267]: Sample status. No return date has been confirmed.

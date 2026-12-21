@@ -40,3 +40,9 @@ def app():
 @pytest.fixture
 def client(app):
     return app.test_client()
+
+
+@pytest.fixture(autouse=True)
+def no_real_translation_key(monkeypatch):
+    """Never spend a real translation quota in tests."""
+    monkeypatch.delenv("DEEPL_API_KEY", raising=False)

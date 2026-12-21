@@ -115,7 +115,7 @@ export function cameraPreset(preset, pitch, { aspect = 16 / 9, fov = 40, focusX 
     const [x] = toWorld(focusX ?? L / 2, 0, pitch);
     return { position: [x, 17, W / 2 + 10], target: [x, 0, -8] };
   }
-  // broadcast: elevated main-stand view that fits the full length
+  // broadcast: high-angle main-stand view that fits the full length
   const dist = (L / 2 + 4) / (tanHalf * aspect); // 4 m margin past each goal line
   const elev = 38 * DEG;
   return { position: [0, dist * Math.sin(elev), dist * Math.cos(elev)], target: [0, 0, 0] };

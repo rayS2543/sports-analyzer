@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { API_BASE } from "../apiBase";
 import TodayGames from "./TodayGames";
 import LeagueSelector from "./LeagueSelector";
@@ -7,7 +6,7 @@ import StandingsTable from "./StandingsTable";
 import MatchesTable from "./MatchesTable";
 import EloRatingsTable from "./EloRatingsTable";
 import PredictionsPanel from "./PredictionsPanel";
-import TeamsList from "./TeamsList";
+import ModelStrip from "./ModelStrip";
 import { LEAGUE_NAMES, PageShell } from "./ui";
 
 export default function Dashboard() {
@@ -48,12 +47,10 @@ export default function Dashboard() {
   }, [selectedLeague]);
 
   const current = leagues.find((l) => l.code === selectedLeague);
-  const selectedLeagueName = overview?.league_name || current?.name || LEAGUE_NAMES[selectedLeague] || "";
+  const selectedLeagueName =
+    overview?.league_name || current?.name || LEAGUE_NAMES[selectedLeague] || "";
 
-  // SWR hydration helper:
-  // - If overview loaded: pass cached data
-  // - If still loading: pass null (keeps child skeleton up without triggering 7 duplicate fetches)
-  // - If overview failed: pass undefined (child falls back to standalone fetch)
+  // SWR hydration helper
   const getInitial = (key) => {
     if (overview) return overview[key];
     if (overviewError) return undefined;
@@ -62,60 +59,58 @@ export default function Dashboard() {
 
   return (
     <PageShell>
-      <TodayGames initialMatches={getInitial("today_matches")} />
+      <div className="flex flex-col gap-4">
+        {/* Above the fold: Model strip carrying the app's real, backtested numbers */}
+        <ModelStrip />
 
-      <section className="flex flex-col gap-8" aria-labelledby="league-heading">
-        <div className="flex flex-col gap-4 border-t border-line pt-8">
-          <div className="flex items-baseline gap-3">
-            <h2 id="league-heading" className="text-2xl sm:text-3xl font-semibold tracking-tight">
-              {selectedLeagueName}
-            </h2>
-            {current?.country && <span className="text-sm text-muted">{current.country}</span>}
-          </div>
-          <LeagueSelector league={selectedLeague} onChange={setSelectedLeague} onLeaguesLoaded={setLeagues} />
-        </div>
+        {/* Live, Finished, and Upcoming Match Rows answering the first screen question */}
+        <TodayGames initialMatches={getInitial("today_matches")} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12">
-          <div className="lg:col-span-7 min-w-0">
-            <StandingsTable league={selectedLeague} initialStandings={getInitial("standings")} />
-          </div>
-          <div className="lg:col-span-5 flex flex-col gap-12 min-w-0">
-            <MatchesTable
+        {/* League Selector & Details */}
+        <section className="flex flex-col gap-3" aria-labelledby="league-heading">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
+            <div className="flex items-baseline gap-2">
+              <h2 id="league-heading" className="text-base font-semibold tracking-tight text-fg">
+                {selectedLeagueName}
+              </h2>
+              {current?.country && (
+                <span className="text-xs text-muted font-normal">({current.country})</span>
+              )}
+            </div>
+            <LeagueSelector
               league={selectedLeague}
-              leagueName={selectedLeagueName}
-              initialMatches={getInitial("matches")}
-            />
-            <PredictionsPanel
-              league={selectedLeague}
-              initialPredictions={getInitial("predictions")}
+              onChange={setSelectedLeague}
+              onLeaguesLoaded={setLeagues}
             />
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 border-t border-line pt-10">
-          <div className="lg:col-span-7 min-w-0">
-            <EloRatingsTable
-              league={selectedLeague}
-              compact
-              initialPayload={getInitial("ratings")}
-            />
+          {/* Two-column dense layout: full standings on left, recent results + tips on right */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div className="lg:col-span-7 min-w-0">
+              <StandingsTable
+                league={selectedLeague}
+                initialStandings={getInitial("standings")}
+              />
+            </div>
+            <div className="lg:col-span-5 flex flex-col gap-3 min-w-0">
+              <MatchesTable
+                league={selectedLeague}
+                leagueName={selectedLeagueName}
+                initialMatches={getInitial("matches")}
+              />
+              <PredictionsPanel
+                league={selectedLeague}
+                initialPredictions={getInitial("predictions")}
+              />
+              <EloRatingsTable
+                league={selectedLeague}
+                compact
+                initialPayload={getInitial("ratings")}
+              />
+            </div>
           </div>
-          <div className="lg:col-span-5 min-w-0 flex flex-col justify-end gap-3 pb-1">
-            <p className="text-sm text-muted leading-relaxed">
-              Power rankings from the same Elo model that drives match tips: home advantage, draws,
-              and margin of victory included.
-            </p>
-            <Link
-              to={`/elo?league=${selectedLeague}`}
-              className="pressable self-start text-sm font-medium text-fg hover:underline"
-            >
-              Open Elo ratings
-            </Link>
-          </div>
-        </div>
-
-        <TeamsList league={selectedLeague} initialTeams={getInitial("teams")} />
-      </section>
+        </section>
+      </div>
     </PageShell>
   );
 }

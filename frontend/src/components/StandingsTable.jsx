@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import TeamBadge from "./TeamBadge";
 import { ErrorNote, Section, SkeletonRows } from "./ui";
 
-const th = "py-2.5 px-2 font-medium text-faint text-xs";
-const td = "py-2.5 px-2 text-center tabular-nums text-muted";
+const th = "py-2 px-2 font-mono font-medium text-faint text-xs uppercase";
+const td = "py-1.5 px-2 text-center font-mono text-xs tabular-nums text-muted";
 
 export default function StandingsTable({ league, initialStandings }) {
   const [standings, setStandings] = useState(initialStandings ?? null);
@@ -41,16 +41,16 @@ export default function StandingsTable({ league, initialStandings }) {
   }, [league, initialStandings]);
 
   return (
-    <Section title="Table">
+    <Section title="League table">
       {error ? (
         <ErrorNote>{error}</ErrorNote>
       ) : standings === null ? (
         <SkeletonRows rows={10} />
       ) : (
-        <div className="overflow-x-auto -mx-2">
-          <table className="w-full border-collapse text-sm">
+        <div className="overflow-x-auto -mx-1">
+          <table className="w-full border-collapse text-xs">
             <thead>
-              <tr className="border-b border-line">
+              <tr className="border-b border-line bg-raised/50">
                 <th className={`${th} w-8 text-center`}>#</th>
                 <th className={`${th} text-left`}>Team</th>
                 <th className={`${th} text-center`} title="Played">P</th>
@@ -60,20 +60,23 @@ export default function StandingsTable({ league, initialStandings }) {
                 <th className={`${th} text-center hidden sm:table-cell`} title="Goals for">GF</th>
                 <th className={`${th} text-center hidden sm:table-cell`} title="Goals against">GA</th>
                 <th className={`${th} text-center`} title="Goal difference">GD</th>
-                <th className={`${th} text-center text-fg`}>Pts</th>
+                <th className={`${th} text-center text-fg font-semibold`}>Pts</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-line/40">
               {standings.map((s, idx) => (
-                <tr key={idx} className="border-b border-line/60 last:border-0 hover:bg-surface transition-colors duration-150">
+                <tr
+                  key={idx}
+                  className="h-[36px] hover:bg-surface transition-colors duration-100"
+                >
                   <td className={`${td} text-faint`}>{s.position}</td>
-                  <td className="py-2.5 px-2 max-w-0 w-full">
+                  <td className="py-1.5 px-2 max-w-0 w-full">
                     <Link
                       to={`/team/${league}/${encodeURIComponent(s.team_name)}`}
-                      className="flex items-center gap-2.5 font-medium hover:text-accent transition-colors duration-150"
+                      className="flex items-center gap-2 font-medium hover:text-accent transition-colors duration-100"
                     >
-                      <TeamBadge name={s.team_name} tla={s.tla} crest={s.crest} size="sm" />
-                      <span className="truncate">{s.team_name}</span>
+                      <TeamBadge name={s.team_name} tla={s.tla} crest={s.crest} size="xs" />
+                      <span className="truncate text-xs">{s.team_name}</span>
                     </Link>
                   </td>
                   <td className={td}>{s.playedGames}</td>
@@ -82,7 +85,9 @@ export default function StandingsTable({ league, initialStandings }) {
                   <td className={td}>{s.lost}</td>
                   <td className={`${td} hidden sm:table-cell`}>{s.goalsFor}</td>
                   <td className={`${td} hidden sm:table-cell`}>{s.goalsAgainst}</td>
-                  <td className={td}>{s.goalDifference > 0 ? `+${s.goalDifference}` : s.goalDifference}</td>
+                  <td className={td}>
+                    {s.goalDifference > 0 ? `+${s.goalDifference}` : s.goalDifference}
+                  </td>
                   <td className={`${td} text-fg font-semibold`}>{s.points}</td>
                 </tr>
               ))}

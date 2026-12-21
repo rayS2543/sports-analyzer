@@ -1,0 +1,138 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]: INTERACTIVE CONCEPT · ALL STORIES, STATS & SOURCES BELOW ARE FICTIONAL SAMPLE CONTENT
+  - banner [ref=f1e3]:
+    - generic [ref=f1e4]: touchline.
+    - navigation [ref=f1e5]:
+      - strong [ref=f1e6]: Your news
+      - generic [ref=f1e7]: Matches
+      - generic [ref=f1e8]: Explore
+    - generic "Your profile" [ref=f1e9]: R
+  - generic [ref=f1e10]:
+    - complementary [ref=f1e11]:
+      - button "◉ For you" [ref=f1e12] [cursor=pointer]
+      - button "▱ Saved stories" [ref=f1e13] [cursor=pointer]
+      - generic [ref=f1e14]: Your teams
+      - button "FCB Barcelona" [ref=f1e15] [cursor=pointer]:
+        - generic [ref=f1e16]: FCB
+        - text: Barcelona
+      - button "ARS Arsenal" [ref=f1e17] [cursor=pointer]:
+        - generic [ref=f1e18]: ARS
+        - text: Arsenal
+      - generic [ref=f1e19]: Your players
+      - button "P Pedri" [ref=f1e20] [cursor=pointer]:
+        - generic [ref=f1e21]: P
+        - text: Pedri
+      - button "BS Bukayo Saka" [ref=f1e22] [cursor=pointer]:
+        - generic [ref=f1e23]: BS
+        - text: Bukayo Saka
+      - button "LY Lamine Yamal" [ref=f1e24] [cursor=pointer]:
+        - generic [ref=f1e25]: LY
+        - text: Lamine Yamal
+      - button "＋ Manage your interests" [ref=f1e26] [cursor=pointer]
+      - generic [ref=f1e27]: A little less searching.A little closer to your football.
+    - main [ref=f1e28]:
+      - generic [ref=f1e29]:
+        - generic [ref=f1e30]:
+          - generic [ref=f1e31]: Your football, in focus
+          - heading "For you." [level=1] [ref=f1e32]
+          - paragraph [ref=f1e33]: The stories that matter to the fan you are.
+        - generic [ref=f1e34]: THE WEEKLY EDITION4-MINUTE READ
+      - generic "News topics" [ref=f1e35]:
+        - button "All updates" [ref=f1e36] [cursor=pointer]
+        - button "Performances" [ref=f1e37] [cursor=pointer]
+        - button "Injuries & availability" [ref=f1e38] [cursor=pointer]
+        - button "Transfers" [ref=f1e39] [cursor=pointer]
+      - generic [ref=f1e40]: Based on 2 teams and 3 players you follow
+      - generic [ref=f1e41]:
+        - article [ref=f1e42]:
+          - generic [ref=f1e43]:
+            - generic [ref=f1e44]: Performance of the week · Pedri / Barcelona
+            - button "Save ＋" [ref=f1e45] [cursor=pointer]
+          - heading "Pedri didn’t need a goal to run the game." [level=2] [ref=f1e46]
+          - paragraph [ref=f1e47]: "His standout display of the week came through control: finding space, progressing the ball and giving Barcelona a way through the press. Here’s what made this performance stand out."
+          - generic [ref=f1e48]:
+            - generic [ref=f1e49]:
+              - strong [ref=f1e50]: 88′
+              - text: MINUTES
+            - generic [ref=f1e51]:
+              - strong [ref=f1e52]: 93%
+              - text: PASS ACCURACY
+            - generic [ref=f1e53]:
+              - strong [ref=f1e54]: "4"
+              - text: CHANCES CREATED
+          - generic [ref=f1e55]:
+            - generic [ref=f1e56]: Sample match report + match data
+            - generic [ref=f1e57]: ·
+            - generic [ref=f1e58]: Fictional example
+          - button "Inside the performance →" [ref=f1e59] [cursor=pointer]
+        - article [ref=f1e60]:
+          - generic [ref=f1e61]:
+            - generic [ref=f1e62]: Availability · Saka / Arsenal
+            - button "Save ＋" [ref=f1e63] [cursor=pointer]
+          - heading "Why Saka missed out — and what we know so far." [level=2] [ref=f1e64]
+          - paragraph [ref=f1e65]: The sample club update describes a precautionary rest. No confirmed return date has been given. Here’s the explanation behind his absence, without filling the gaps with speculation.
+          - generic [ref=f1e66]:
+            - generic [ref=f1e67]: Sample club statement
+            - generic [ref=f1e68]: ·
+            - generic [ref=f1e69]: Fictional example
+          - button "Read the context →" [ref=f1e70] [cursor=pointer]
+        - article [ref=f1e71]:
+          - generic [ref=f1e72]:
+            - generic [ref=f1e73]: Performance · Yamal / Barcelona
+            - button "Save ＋" [ref=f1e74] [cursor=pointer]
+          - heading "Yamal’s influence is showing up before the final pass." [level=2] [ref=f1e75]
+          - paragraph [ref=f1e76]: The goals and assists tell part of the story. His carries down the right and combinations inside are creating the space Barcelona need.
+          - generic [ref=f1e77]:
+            - generic [ref=f1e78]: Sample analysis + match data
+            - generic [ref=f1e79]: ·
+            - generic [ref=f1e80]: Fictional example
+          - button "Read the context →" [ref=f1e81] [cursor=pointer]
+        - article [ref=f1e82]:
+          - generic [ref=f1e83]:
+            - generic [ref=f1e84]: Transfers · Arsenal
+            - button "Save ＋" [ref=f1e85] [cursor=pointer]
+          - 'heading "Arsenal’s midfield links: what’s reported, what’s confirmed." [level=2] [ref=f1e86]'
+          - paragraph [ref=f1e87]: A short guide to the latest squad coverage, with reported interest kept separate from official club announcements.
+          - generic [ref=f1e88]:
+            - generic [ref=f1e89]: Sample transfer report
+            - generic [ref=f1e90]: ·
+            - generic [ref=f1e91]: Fictional example
+          - button "Read the context →" [ref=f1e92] [cursor=pointer]
+      - paragraph [ref=f1e93]: Concept preview · Statistics illustrate match-level context, not verified results.
+    - complementary [ref=f1e94]:
+      - generic [ref=f1e95]:
+        - generic [ref=f1e96]: The catch-up
+        - heading "Your week in football." [level=2] [ref=f1e97]
+        - paragraph [ref=f1e98]: A quick read across your follows.
+        - list [ref=f1e99]:
+          - listitem [ref=f1e100]:
+            - strong [ref=f1e101]: Pedri set the tempo.
+            - text: His standout display leads your performance roundup.
+          - listitem [ref=f1e102]:
+            - strong [ref=f1e103]: Saka’s absence, explained.
+            - text: The sample club update points to rest; no return date is confirmed.
+          - listitem [ref=f1e104]:
+            - strong [ref=f1e105]: Barcelona’s next test.
+            - text: A closer look at how their midfield could shape the next match.
+        - paragraph [ref=f1e106]: Sample briefing · Would cite the reports and match data behind each point.
+      - generic [ref=f1e107]:
+        - generic [ref=f1e108]: Players in your headlines
+        - generic [ref=f1e109]:
+          - generic [ref=f1e110]: P
+          - generic [ref=f1e111]:
+            - text: Pedri
+            - paragraph [ref=f1e112]: Performance of the week
+        - generic [ref=f1e113]:
+          - generic [ref=f1e114]: BS
+          - generic [ref=f1e115]:
+            - text: Bukayo Saka
+            - paragraph [ref=f1e116]: Availability update
+        - generic [ref=f1e117]:
+          - generic [ref=f1e118]: LY
+          - generic [ref=f1e119]:
+            - text: Lamine Yamal
+            - paragraph [ref=f1e120]: Growing influence on the right
+      - generic [ref=f1e121]:
+        - generic [ref=f1e122]: Make it yours
+        - paragraph [ref=f1e123]: More match analysis? Fewer transfer rumours? Choose what makes your feed.
+        - button "Edit news preferences →" [ref=f1e124] [cursor=pointer]
