@@ -266,3 +266,15 @@ def test_review_errors(client, env):
     assert client.post("/var/review", json=REVIEW).status_code == 404
     for bad in ({**REVIEW, "clip": "../x"}, {**REVIEW, "end": 30}, {"clip": "46338651"}):
         assert client.post("/var/review", json=bad).status_code == 400
+
+
+def test_a_corrupt_analysis_is_not_assessed(client, env):
+    out = env / "46338651" / "12.0-17.0"
+    out.mkdir(parents=True)
+    body = {"clip": "46338651", "start": 12, "end": 17, "t": 13, "attacker_track_id": 7, "attacking_team": "A"}
+    (out / "analysis.json").write_text("{")
+    assert client.post("/var/assess", json=body).status_code == 404
+    assert client.post("/var/review", json=REVIEW).status_code == 404
+    (out / "analysis.json").write_text("[]")
+    assert client.post("/var/assess", json=body).status_code == 404
+    assert client.post("/var/review", json=REVIEW).json["error"] == "No analysed frames for this clip window"
