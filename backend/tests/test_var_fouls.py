@@ -212,6 +212,16 @@ def test_start_requires_analysis_and_valid_window(client, data):
     assert client.get(Q).json["status"] == "none"
 
 
+def test_start_refuses_a_review_when_the_source_video_is_gone(client, data):
+    (data / "analysis.json").write_text("{}")
+    (data.parent / "video.mp4").unlink()
+    with patch("routes.var_fouls.subprocess.Popen") as popen:
+        refused = client.post("/var/fouls", json=BODY)
+    assert refused.status_code == 409 and "Source video" in refused.json["error"]
+    popen.assert_not_called()
+    assert client.get(Q).json["status"] == "none"
+
+
 def test_start_runs_cv_then_serves_assessment(client, data):
     (data / "analysis.json").write_text("{}")
     with patch("routes.var_fouls.subprocess.Popen", return_value=FakeProcess()) as popen:
