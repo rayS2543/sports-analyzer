@@ -228,6 +228,14 @@ def test_matches_today_rejects_a_bad_date(client):
     assert resp.get_json()["error"] == "date must be YYYY-MM-DD"
 
 
+def test_matches_today_rejects_an_impossible_calendar_day(client):
+    with patch("football_client.requests.get", side_effect=AssertionError("upstream")):
+        resp = client.get("/matches/today?date=2026-02-31")
+
+    assert resp.status_code == 400
+    assert resp.get_json()["error"] == "date must be YYYY-MM-DD"
+
+
 def test_matches_today_surfaces_upstream_errors(client):
     with (
         patch("football_client.requests.get", return_value=FakeResponse({}, status_code=429)),
