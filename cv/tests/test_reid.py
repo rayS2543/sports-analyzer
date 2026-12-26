@@ -2,6 +2,7 @@
 
 import cv2
 import numpy as np
+import pytest
 
 from var_cv import reid
 
@@ -123,3 +124,21 @@ def test_ids_carry_over_a_live_cut_and_a_replay(tmp_path):
     assert gid[(2, 2)] not in {gid[(0, 2)], gid[(1, 4)]}
     kinds = [c["kind"] for c in an["identity"]["cuts"]]
     assert kinds == ["first", "live", "appearance"]
+
+
+def test_embed_needs_a_shirt_and_ignores_a_box_too_small_to_read():
+    grass = np.full((60, 40, 3), GRASS, np.uint8)
+    assert reid.embed(grass, (4, 4, 7, 20)) is None  # 3 px wide
+    assert reid.embed(grass, (4, 4, 20, 11)) is None  # 7 px tall
+    assert reid.embed(grass, (4, 4, 8, 12)) is None  # 4x8 is large enough, but the shirt is grass
+
+    shirt = grass.copy()
+    draw(shirt, (8, 8, 32, 56), KITS["A"])
+    emb = reid.embed(shirt, (8, 8, 32, 56))
+    assert emb is not None and emb.shape == (4, 24)
+    assert not np.isnan(emb[1]).all()
+    assert reid.dist(emb, emb) == pytest.approx(0.0)
+
+    hidden = emb.copy()
+    hidden[1] = np.nan
+    assert np.isnan(reid.dist(emb, hidden))

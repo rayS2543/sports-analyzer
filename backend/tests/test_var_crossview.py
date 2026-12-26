@@ -4,6 +4,7 @@ import os
 import threading
 from unittest.mock import Mock, patch
 
+import numpy as np
 import pytest
 import requests
 
@@ -193,6 +194,29 @@ def test_other_heavy_jobs_block_crossview_and_each_other(client, env, monkeypatc
 def test_invalid_bodies_never_start_a_job(client, env, cli, body):
     assert client.post(URL, json=body).status_code == 400
     assert cli[0] == []
+
+
+def test_an_anchor_may_sit_one_second_outside_its_window_and_not_the_next_float(client, env, cli):
+    from routes.var_analysis import _anchor
+
+    live, replay = "1.0-7.0", "23.0-28.0"
+    assert _anchor([0.0, 22.0], live, replay) == "0.000:22.000"
+    assert _anchor([8.0, 29.0], live, replay) == "8.000:29.000"
+    assert _anchor([float(np.nextafter(0.0, -1.0)), 23.2], live, replay) is None
+    assert _anchor([float(np.nextafter(8.0, 9.0)), 23.2], live, replay) is None
+    assert _anchor([3.27, float(np.nextafter(22.0, 0.0))], live, replay) is None
+    assert _anchor([3.27, float(np.nextafter(29.0, 30.0))], live, replay) is None
+
+    calls, steps = cli
+    steps.append(Step())
+    accepted = client.post(URL, json={**BODY, "anchor": [0.0, 22.0]})
+    assert accepted.status_code == 202
+    finish()
+    assert "--anchor" in calls[0][0] and flag(calls[0][0], "--anchor") == "0.000:22.000"
+
+    refused = client.post(URL, json={**BODY, "anchor": [float(np.nextafter(0.0, -1.0)), 23.2]})
+    assert refused.status_code == 400
+    assert "anchor must be" in refused.json["error"]
 
 
 def test_preconditions(client, env, cli, monkeypatch, tmp_path):

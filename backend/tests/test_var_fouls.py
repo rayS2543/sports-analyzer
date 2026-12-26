@@ -422,3 +422,31 @@ def test_combine_parts_from_another_clip_of_the_event(client, angles):
 def test_uncalibrated_dogso_factors_give_no_lean_even_with_contact():
     dg = var_fouls.assess_incident({"indicators": sfp_ind(), "dogso": {}})["grounds"][2]
     assert dg["verdict"] == "inconclusive" and dg["lean"]["reading"] == "no_lean"
+
+
+def test_only_a_shot_calibrated_from_its_own_lines_counts_as_the_live_camera(data):
+    from routes.var_fouls import _shot_state
+
+    def write(frames):
+        (data / "analysis.json").write_text(json.dumps({"frames": frames}))
+
+    write([{"shot": 0, "calibration": {"ok": False, "source": "detected"}}])
+    assert _shot_state("44656413", "12.0-18.0", {"shot": 0}) == "uncalibrated"
+
+    write([{"shot": 0, "calibration": {"ok": True, "source": "detected"}}])
+    assert _shot_state("44656413", "12.0-18.0", {"shot": 0}) == "live"
+
+    write([{"shot": 0, "calibration": {"ok": True, "source": "propagated"}}])
+    assert _shot_state("44656413", "12.0-18.0", {"shot": 0}) == "live"
+
+    write([{"shot": 0, "calibration": {"ok": True, "source": "cross_view"}}])
+    assert _shot_state("44656413", "12.0-18.0", {"shot": 0}) is None
+
+    write([
+        {"shot": 0, "calibration": {"ok": True, "source": "cross_view"}},
+        {"shot": 0, "calibration": {"ok": True, "source": "detected"}},
+    ])
+    assert _shot_state("44656413", "12.0-18.0", {"shot": 0}) == "live"
+
+    write([{"shot": 1, "calibration": {"ok": True, "source": "detected"}}])
+    assert _shot_state("44656413", "12.0-18.0", {"shot": 0}) is None
