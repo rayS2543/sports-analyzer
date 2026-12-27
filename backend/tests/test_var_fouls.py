@@ -1,6 +1,7 @@
 import json
 from unittest.mock import Mock, patch
 
+import numpy as np
 import pytest
 
 import var_fouls
@@ -378,6 +379,49 @@ def test_suggested_pairs_follow_the_crossview_time_map(client, angles, window):
     # A wrong pairing is refused, but the suggestions still point at the right one.
     wrong = client.post(COMBINE, json={"parts": [{"start": 1, "end": 7, "id": 2}, {"start": 23, "end": 28, "id": 0}]})
     assert wrong.status_code == 409 and wrong.json["suggested_pairs"] == expected
+
+
+def test_live_time_is_read_between_the_two_nearest_synced_frames():
+    from routes.var_fouls import _to_live
+
+    assert _to_live([{"t": 1.0, "live_t": 2.0}, {"t": 1.0, "live_t": 2.1}]) is None
+    assert _to_live([{"t": True, "live_t": 2.0}, {"t": 2.0, "live_t": 3.0}]) is None
+
+    to_live = _to_live([
+        {"t": 1.0, "live_t": 10.0},
+        {"t": 2.0, "live_t": 12.0},
+        {"t": 3.0, "live_t": float("nan")},
+    ])
+    assert to_live(1.5) == 11.0
+    assert to_live(1.0) == 10.0
+    assert to_live(0.0) == 8.0  # the two nearest samples still define the line
+
+
+def test_a_contact_exactly_three_tenths_away_is_the_same_incident_and_the_next_float_is_not(client, angles):
+    synced(angles)
+    # Replay 23.223 maps to live 3.27. Put one live contact on the 0.3 s bar and one a float past it.
+    live = json.loads((angles / LIVE / "fouls.json").read_text())
+    live["incidents"] = [contact(3, 3.57, "A"), contact(8, float(np.nextafter(3.57, 4.0)), "A")]
+    (angles / LIVE / "fouls.json").write_text(json.dumps(live))
+    (angles / REPLAY / "fouls.json").write_text(json.dumps({"incidents": [contact(0, 23.223, "A")]}))
+
+    pairs = client.get("/var/fouls/44656413?start=23&end=28").json["suggested_pairs"]
+    assert [p["live"]["id"] for p in pairs] == [3]
+    assert pairs[0]["dt_s"] == 0.3
+
+
+def test_two_replay_contacts_cannot_claim_the_same_live_contact(client, angles):
+    synced(angles)
+    live = json.loads((angles / LIVE / "fouls.json").read_text())
+    live["incidents"] = [contact(3, 3.27, "A"), contact(4, 3.50, "A")]
+    (angles / LIVE / "fouls.json").write_text(json.dumps(live))
+    (angles / REPLAY / "fouls.json").write_text(json.dumps({"incidents": [
+        contact(0, 23.223, "A"),  # maps to 3.270
+        contact(1, 23.298, "A"),  # maps to 3.300: closer to 3.27, but that live contact is taken
+    ]}))
+
+    pairs = client.get("/var/fouls/44656413?start=23&end=28").json["suggested_pairs"]
+    assert [(p["replay"]["id"], p["live"]["id"]) for p in pairs] == [(0, 3), (1, 4)]
 
 
 def test_suggested_pairs_ignore_contacts_outside_the_tolerance_and_bad_maps(client, angles):

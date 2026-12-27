@@ -44,6 +44,26 @@ def test_assign_tracks_gives_a_split_vote_no_team_and_discounts_crowded_crops():
     assert team[3] is None and 0.5 < score[3] < teams.KIT_SHARE
 
 
+def test_kits_are_not_clustered_from_fewer_than_six_crops():
+    feats = [feat(1.0 if i < 3 else 0.0) for i in range(6)]
+    assert teams.fit(feats[:5]) is None
+    assert teams.fit(feats) is not None
+
+
+def test_a_jersey_needs_twelve_non_grass_torso_pixels():
+    grass = np.zeros((40, 40, 3), np.uint8)
+    grass[:] = (40, 140, 40)
+    assert teams.jersey_feature(grass, (0, 0, 40, 40)) is None
+
+    shirt = grass.copy()
+    # Upper-torso crop is rows 6:20, cols 10:30. Eleven shirt pixels are not a kit.
+    shirt[6:7, 10:21] = (235, 235, 235)
+    assert teams.jersey_feature(shirt, (0, 0, 40, 40)) is None
+    shirt[6:7, 10:22] = (235, 235, 235)
+    feature = teams.jersey_feature(shirt, (0, 0, 40, 40))
+    assert feature is not None and feature.shape == (3,)
+
+
 def test_a_track_whose_crops_are_all_odd_kit_has_no_team_even_when_short():
     # an official seen for 2 frames is too short to be called a referee, but its (blue-ish) shirt must not
     # make it a team-B player: shirts far from both kits do not vote
