@@ -43,6 +43,25 @@ describe("homography projection", () => {
     expect(offsideShapes(pitch, { lineX: 50 }).band).toBeNull();
     expect(groundCircle(10, 10, 1, 4)[1][1]).toBeCloseTo(11);
   });
+
+  it("does not draw an offside line that sits off the pitch", () => {
+    expect(offsideShapes(pitch, { lineX: 0 }).line).toEqual([[0, 0], [0, pitch.width_m]]);
+    expect(offsideShapes(pitch, { lineX: pitch.length_m }).line).toEqual([
+      [pitch.length_m, 0],
+      [pitch.length_m, pitch.width_m],
+    ]);
+    expect(offsideShapes(pitch, { lineX: -0.01 }).line).toBeNull();
+    expect(offsideShapes(pitch, { lineX: pitch.length_m + 0.01 }).line).toBeNull();
+    expect(offsideShapes(pitch, { lineX: 120, attackerX: -1 }).attacker).toBeNull();
+  });
+
+  it("treats the pitch centre as in front of the camera even when the homography is negated", () => {
+    const flipped = H.map((row) => row.map((v) => -v));
+    expect(frontSign(H, pitch)).toBe(-frontSign(flipped, pitch));
+    const centre = [pitch.length_m / 2, pitch.width_m / 2];
+    expect(applyH(H, ...centre, frontSign(H, pitch))).not.toBeNull();
+    expect(applyH(flipped, ...centre, frontSign(flipped, pitch))).not.toBeNull();
+  });
 });
 
 describe("screen mapping", () => {
