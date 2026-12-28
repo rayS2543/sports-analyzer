@@ -45,4 +45,25 @@ describe("TodayGames", () => {
     const matchUrl = global.fetch.mock.calls.map((call) => String(call[0])).find((url) => url.includes("/matches/today"));
     expect(matchUrl).toMatch(new RegExp(`^${API_BASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/matches/today\\?date=\\d{4}-\\d{2}-\\d{2}$`));
   });
+
+  it("asks for the local calendar day after UTC has already rolled over", async () => {
+    const previousTz = process.env.TZ;
+    process.env.TZ = "America/Los_Angeles";
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-03-15T06:30:00Z")); // 23:30 on the 14th in Los Angeles
+    try {
+      render(
+        <MemoryRouter>
+          <TodayGames />
+        </MemoryRouter>
+      );
+      await vi.waitFor(() => {
+        const matchUrl = global.fetch.mock.calls.map((call) => String(call[0])).find((url) => url.includes("/matches/today"));
+        expect(matchUrl).toBe(`${API_BASE}/matches/today?date=2026-03-14`);
+      });
+    } finally {
+      vi.useRealTimers();
+      process.env.TZ = previousTz;
+    }
+  });
 });
