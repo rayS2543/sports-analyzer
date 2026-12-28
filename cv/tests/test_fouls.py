@@ -353,3 +353,10 @@ def test_a_replay_with_unknown_playback_speed_has_no_metric_speed():
     analysis = {"shots": [{"id": 0}, {"id": 1, "speed_unobserved": True}]}
     assert not fouls._speed_unobserved(analysis, 0) and fouls._speed_unobserved(analysis, 1)
     assert not fouls._speed_unobserved({}, 0)
+
+
+def test_corridor_view_is_full_on_camera_and_empty_off_camera():
+    # Pitch (x, y) -> image (10x + 100, 10y + 50). A 1280x720 frame sees the first triangle and none of the second.
+    G = np.array([[10.0, 0.0, 100.0], [0.0, 10.0, 50.0], [0.0, 0.0, 1.0]])
+    assert fouls.view_fraction(G, W, H, [(0.0, 0.0), (10.0, 0.0), (0.0, 10.0)]) == 1.0
+    assert fouls.view_fraction(G, W, H, [(200.0, 200.0), (210.0, 200.0), (200.0, 210.0)]) == 0.0
