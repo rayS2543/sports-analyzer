@@ -775,3 +775,61 @@ def test_team_detail_returns_roster_form_and_fixtures(client):
     form_resp = client.get("/analytics/form/Real%20Madrid%20CF?league=PD")
     assert form_resp.status_code == 200
     assert form_resp.get_json()["form"] == "W"
+
+
+def test_team_detail_rejects_an_unknown_league_without_calling_upstream(client):
+    with patch("football_client.requests.get") as get:
+        resp = client.get("/teams/detail?league=XX&name=Real%20Madrid%20CF")
+    assert resp.status_code == 400
+    assert "Unknown league" in resp.get_json()["error"]
+    get.assert_not_called()
+
+
+def _team_detail_payloads(standing_name):
+    teams_payload = {
+        "teams": [{"id": 86, "name": "Real Madrid CF", "shortName": "Real Madrid", "tla": "RMA", "crest": "rma.png"}]
+    }
+    detail_payload = {"id": 86, "name": "Real Madrid CF", "squad": []}
+    standings_payload = {
+        "standings": [{
+            "type": "TOTAL",
+            "table": [{
+                "position": 2,
+                "team": {"name": standing_name},
+                "playedGames": 10, "won": 6, "draw": 2, "lost": 2,
+                "points": 20, "goalsFor": 18, "goalsAgainst": 9, "goalDifference": 9,
+            }, {
+                "position": 1,
+                "team": {"name": "Barcelona"},
+                "playedGames": 10, "won": 8, "draw": 1, "lost": 1,
+                "points": 25, "goalsFor": 22, "goalsAgainst": 8, "goalDifference": 14,
+            }],
+        }]
+    }
+
+    def fake_get(url, headers=None, params=None, timeout=10):
+        if url.endswith("/competitions/PD/teams"):
+            return FakeResponse(teams_payload)
+        if url.endswith("/teams/86"):
+            return FakeResponse(detail_payload)
+        if url.endswith("/teams/86/matches"):
+            return FakeResponse({"matches": []})
+        if url.endswith("/competitions/PD/standings"):
+            return FakeResponse(standings_payload)
+        raise AssertionError(f"Unexpected URL {url}")
+
+    return fake_get
+
+
+def test_team_detail_standing_matches_the_club_name_regardless_of_case(client):
+    with patch("football_client.requests.get", side_effect=_team_detail_payloads("REAL MADRID CF")):
+        data = client.get("/teams/detail?league=PD&name=Real%20Madrid%20CF").get_json()
+    assert data["standing"]["position"] == 2
+    assert data["standing"]["points"] == 20
+
+
+def test_team_detail_standing_is_empty_when_the_table_has_no_matching_club(client):
+    with patch("football_client.requests.get", side_effect=_team_detail_payloads("Getafe CF")):
+        data = client.get("/teams/detail?league=PD&name=Real%20Madrid%20CF").get_json()
+    assert data["standing"] is None
+    assert data["name"] == "Real Madrid CF"
