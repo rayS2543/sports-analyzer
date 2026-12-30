@@ -123,4 +123,30 @@ describe("TeamDetailPage", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Team not found");
   });
+
+  it("marks an away win, an away loss, and a draw from the club's own result", async () => {
+    fetch.mockImplementation((url) => {
+      if (String(url).includes("/teams/detail")) {
+        return Promise.resolve({
+          json: async () => ({
+            ...sampleTeam,
+            form: "",
+            recent_matches: [
+              { home: "Sevilla", away: "Real Madrid CF", score: "0 - 2", winner: "Real Madrid CF", date: "2024-01-12" },
+              { home: "Barcelona", away: "Real Madrid CF", score: "3 - 1", winner: "Barcelona", date: "2024-01-08" },
+              { home: "Getafe", away: "Real Madrid CF", score: "1 - 1", winner: "Draw", date: "2024-01-04" },
+            ],
+          }),
+        });
+      }
+      return Promise.resolve({ json: async () => ({ available: false }) });
+    });
+
+    renderPage();
+
+    expect(await screen.findByText("0 - 2")).toBeInTheDocument();
+    expect(screen.getByText("Win")).toBeInTheDocument();
+    expect(screen.getByText("Loss")).toBeInTheDocument();
+    expect(screen.getByText("Draw")).toBeInTheDocument();
+  });
 });
