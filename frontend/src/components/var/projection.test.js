@@ -55,4 +55,17 @@ describe("screen mapping", () => {
     expect(clipSegmentToRect([-100, 50], [200, 50], 100, 100)).toEqual([[0, 50], [100, 50]]);
     expect(clipSegmentToRect([-10, -10], [-5, -1], 100, 100)).toBeNull();
   });
+
+  it("keeps a segment already inside the viewport and clips a vertical one", () => {
+    expect(clipSegmentToRect([10, 20], [40, 80], 100, 100)).toEqual([[10, 20], [40, 80]]);
+    expect(clipSegmentToRect([50, -20], [50, 140], 100, 100)).toEqual([[50, 0], [50, 100]]);
+    // A vertical line sitting on the left edge stays; one pixel further left is gone.
+    expect(clipSegmentToRect([0, 10], [0, 90], 100, 100)).toEqual([[0, 10], [0, 90]]);
+    expect(clipSegmentToRect([-1, 10], [-1, 90], 100, 100)).toBeNull();
+  });
+
+  it("does not invent a paint rect before the video or the box has a size", () => {
+    expect(containRect(0, 720, 400, 400)).toEqual({ x: 0, y: 0, w: 400, h: 400 });
+    expect(containRect(1280, 720, 0, 400)).toEqual({ x: 0, y: 0, w: 0, h: 400 });
+  });
 });
