@@ -50,6 +50,20 @@ def test_no_footage_is_distinct_from_provider_failure(client):
         assert client.get("/var/clips?event=43").status_code == 502
 
 
+@pytest.mark.parametrize("url", [
+    "/var/clips?league=PD&event=42",
+    "/var/fixtures?league=PD&date=2026-09-21",
+    "/var/discover?league=PD&from=2026-03-01&to=2026-03-01",
+])
+def test_espn_payload_that_is_not_an_object_is_a_provider_failure(client, url):
+    # A JSON array is valid HTTP and invalid for every ESPN reader here. Treat it as
+    # a provider failure so the VAR picker does not crash or invent fixtures.
+    with patch("routes.var_clips.requests.get", return_value=response([])):
+        result = client.get(url)
+    assert result.status_code == 502
+    assert "Could not load ESPN" in result.json["error"]
+
+
 def test_classify_separates_recaps_from_single_incidents():
     from routes.var_clips import classify
     assert classify("Real Madrid's opener wiped off by VAR", 48) == "offside"

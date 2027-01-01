@@ -175,6 +175,10 @@ def test_official_events(client):
     assert events[1] == {"type": "offside", "clock": "6'", "team": "Getafe", "text": "Offside, Getafe. Borja Mayoral is caught offside."}
     with patch("routes.var_clips.requests.get", side_effect=requests.Timeout):
         assert client.get("/var/official?event=1").status_code == 502
+    with patch("routes.var_clips.requests.get", return_value=response([])):
+        official = client.get("/var/official?league=PD&event=748192")
+    assert official.status_code == 502
+    assert official.json["error"] == "Could not load ESPN match events"
 
 
 def test_assess_uses_nearest_frame_in_shot(client, env):

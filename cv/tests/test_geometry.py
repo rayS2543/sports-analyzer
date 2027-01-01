@@ -2,6 +2,7 @@
 
 import cv2
 import numpy as np
+import pytest
 
 from var_cv import pitch, shots, track
 
@@ -157,6 +158,28 @@ def test_a_track_never_continues_onto_the_other_kit_or_a_much_smaller_box():
     assert ids[0][0] != ids[1][0]
     ids = _track([(box, ["A"]), (box, ["A"]), (box, [None])])  # unlabelled blur does not break a track
     assert ids[0][0] == ids[2][0]
+
+
+def test_duplicate_merge_keeps_boxes_at_iou_0_3_and_refuses_the_next_float():
+    # Same-size boxes shifted so IoU is exactly 0.3 still count as one person.
+    # Positions stay more than 0.6 m apart, so only the overlap gate can merge them.
+    a = (0.0, 0.0, 13.0, 10.0)
+    on = (7.0, 0.0, 20.0, 10.0)  # intersection 6x10, union 200, IoU 0.3
+    past = (7.0 + 1e-6, 0.0, 20.0 + 1e-6, 10.0)
+    assert track._iou(a, on) == pytest.approx(0.3)
+    assert track._iou(a, past) < 0.3
+
+    def frames(box_b):
+        return [[
+            {"id": 1, "box": a, "pos": (10.0, 20.0), "conf": 0.9, "team": "A"},
+            {"id": 2, "box": box_b, "pos": (12.0, 20.0), "conf": 0.4, "team": "A"},
+        ] for _ in range(4)]
+
+    kept, drop = track.merge_tracks(frames(on), [0.1 * k for k in range(4)])
+    assert kept[2] == kept[1]
+    assert {(k, 2) for k in range(4)} <= drop
+    refused, drop = track.merge_tracks(frames(past), [0.1 * k for k in range(4)])
+    assert refused[1] == 1 and refused[2] == 2 and drop == set()
 
 
 def test_plain_association_has_no_velocity_or_kit_gates():

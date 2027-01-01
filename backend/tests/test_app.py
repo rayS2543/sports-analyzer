@@ -475,6 +475,14 @@ def test_ratings_rejects_unknown_league(client):
     assert resp.status_code == 400
 
 
+def test_ratings_surfaces_upstream_rate_limits(client):
+    with patch("football_client.requests.get", return_value=FakeResponse({"message": "slow down"}, status_code=429)):
+        resp = client.get("/ratings?league=PD")
+
+    assert resp.status_code == 429
+    assert resp.get_json()["error"] == "football-data.org rate limit hit, please try again shortly."
+
+
 # ---------------------------------------------------------------------------
 # /teams
 # ---------------------------------------------------------------------------
@@ -660,6 +668,14 @@ def test_team_detail_requires_name(client):
 
     assert resp.status_code == 400
     assert "name" in resp.get_json()["error"].lower()
+
+
+def test_team_detail_surfaces_upstream_failure(client):
+    with patch("football_client.requests.get", side_effect=requests.ConnectionError("boom")):
+        resp = client.get("/teams/detail?league=PD&name=Real%20Madrid%20CF")
+
+    assert resp.status_code == 502
+    assert "Could not reach football-data.org" in resp.get_json()["error"]
 
 
 def test_team_detail_returns_404_for_unknown_club(client):

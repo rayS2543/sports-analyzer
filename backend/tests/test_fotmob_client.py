@@ -85,6 +85,33 @@ def test_champions_league_fixtures_reads_the_league_stage_only(monkeypatch):
     ]
 
 
+def test_champions_league_crest_needs_a_team_id(monkeypatch):
+    payload = {
+        "leagues": [{
+            "id": 42,
+            "matches": [{
+                "id": 8,
+                "home": {"name": "Bayern München", "score": 1},
+                "away": {"id": 11, "name": "Arsenal", "score": 0},
+                "status": {"utcTime": "2026-10-21T19:00:00.000Z", "finished": True, "started": True},
+            }],
+        }]
+    }
+
+    class Response:
+        ok = True
+        status_code = 200
+
+        def json(self):
+            return payload
+
+    monkeypatch.setattr(fotmob_client.requests, "get", lambda *args, **kwargs: Response())
+    fixture = fotmob_client.champions_league_fixtures("2026-10-21")[0]
+    assert fixture["home"] == "Bayern München"
+    assert fixture["home_crest"] is None
+    assert fixture["away_crest"] == "https://images.fotmob.com/image_resources/logo/teamlogo/11.png"
+
+
 def test_accents_normalize_without_merging_different_clubs():
     assert fotmob_client._normalize("Atlético Madrid") == fotmob_client._normalize("Atletico Madrid")
     assert fotmob_client._normalize("Bayern München") == fotmob_client._normalize("Bayern Munchen")
